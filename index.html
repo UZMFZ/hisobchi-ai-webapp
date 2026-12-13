@@ -509,13 +509,33 @@
       return `${p[2]}.${p[1]}`;
     }
 
+    function sanitizeApiUrl(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      let val = raw.trim();
+      try {
+        if (val.includes('%3A') || val.includes('%2F')) val = decodeURIComponent(val);
+      } catch (e) { return ''; }
+      try {
+        const u = new URL(val);
+        if (u.protocol !== 'https:') return '';
+        if (!/^[a-z0-9-]+\.trycloudflare\.com$/.test((u.hostname || '').toLowerCase())) return '';
+        return `${u.protocol}//${u.host}`;
+      } catch (e) { return ''; }
+    }
+
     function apiFetch(url, opts = {}) {
       const headers = Object.assign({}, opts.headers || {});
-      if (tg && tg.initData) headers['X-Telegram-Init-Data'] = tg.initData;
+      try {
+        const u = new URL(url, window.location.origin);
+        if (tg && tg.initData && sanitizeApiUrl(`${u.protocol}//${u.host}`)) {
+          headers['X-Telegram-Init-Data'] = tg.initData;
+        }
+      } catch (e) {}
       return fetch(url, Object.assign({}, opts, { headers }));
     }
 
     async function ensureApiUrl() {
+      state.apiUrl = sanitizeApiUrl(state.apiUrl);
       if (state.apiUrl) {
         try {
           const ctrl = new AbortController();
@@ -529,15 +549,17 @@
         const r = await fetch(`./api.json?t=${Date.now()}`, { cache: 'no-store' });
         if (r.ok) {
           const d = await r.json();
-          if (d && d.api_url) {
-            state.apiUrl = d.api_url.replace(/\/+$/, '');
+          const clean = sanitizeApiUrl(d && d.api_url);
+          if (clean) {
+            state.apiUrl = clean;
             localStorage.setItem('hisobchi_api_url', state.apiUrl);
             return state.apiUrl;
           }
         }
       } catch (e) {}
-      if (!state.apiUrl && localStorage.getItem('hisobchi_api_url')) {
-        state.apiUrl = localStorage.getItem('hisobchi_api_url').replace(/\/+$/, '');
+      if (!state.apiUrl) {
+        const cached = sanitizeApiUrl(localStorage.getItem('hisobchi_api_url') || '');
+        if (cached) state.apiUrl = cached; else localStorage.removeItem('hisobchi_api_url');
       }
       return state.apiUrl;
     }
@@ -1031,8 +1053,11 @@
       applyTheme(saved ? saved === 'dark' : (tg ? tg.colorScheme !== 'light' : true));
       if (tg) { tg.ready(); tg.expand(); }
       if (urlParams.get('api')) {
-        state.apiUrl = decodeURIComponent(urlParams.get('api')).replace(/\/+$/, '');
-        localStorage.setItem('hisobchi_api_url', state.apiUrl);
+        const safeApi = sanitizeApiUrl(urlParams.get('api'));
+        if (safeApi) {
+          state.apiUrl = safeApi;
+          localStorage.setItem('hisobchi_api_url', state.apiUrl);
+        }
       }
       await ensureApiUrl();
       loadDashboard(false);
