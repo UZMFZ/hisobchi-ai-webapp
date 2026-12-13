@@ -2,546 +2,974 @@
 <html lang="uz" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Hisobchi AI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('hisobchi_theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --bg: #f6f7fb;
+      /* APPLE PORCELAIN LIGHT */
+      --bg: #f1f5fa;
+      --bg-grad: radial-gradient(ellipse 100% 42% at 50% -10%, rgba(99, 102, 241, 0.12), transparent 65%), #f1f5fa;
       --surface: #ffffff;
-      --surface-2: #eef1f7;
-      --border: #e2e8f0;
+      --surface-2: #edf2f8;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
       --text: #0f172a;
       --muted: #64748b;
       --accent: #4f46e5;
-      --accent-soft: rgba(79, 70, 229, 0.11);
+      --accent-2: #6366f1;
+      --accent-soft: rgba(79, 70, 229, 0.12);
       --green: #059669;
-      --green-soft: rgba(5, 150, 105, 0.12);
-      --red: #dc2626;
-      --red-soft: rgba(220, 38, 38, 0.12);
+      --green-soft: rgba(16, 185, 129, 0.13);
+      --red: #e11d48;
+      --red-soft: rgba(244, 63, 94, 0.12);
       --amber: #d97706;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+      --nav-bg: rgba(255, 255, 255, 0.94);
     }
+
     html.dark {
-      --bg: #0b0f19;
-      --surface: #131a2a;
-      --surface-2: #1c2539;
-      --border: rgba(148, 163, 184, 0.15);
+      /* COPILOT OBSIDIAN DARK */
+      --bg: #070b14;
+      --bg-grad:
+        radial-gradient(ellipse 95% 40% at 50% -10%, rgba(99, 102, 241, 0.22), transparent 64%),
+        radial-gradient(ellipse 70% 35% at 90% 15%, rgba(16, 185, 129, 0.11), transparent 60%),
+        #070b14;
+      --surface: #111827;
+      --surface-2: #192234;
+      --surface-glass: rgba(13, 19, 34, 0.88);
+      --border: rgba(148, 163, 184, 0.13);
+      --border-strong: rgba(148, 163, 184, 0.24);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent: #818cf8;
+      --accent-2: #6366f1;
+      --accent-soft: rgba(129, 140, 248, 0.16);
       --green: #34d399;
-      --green-soft: rgba(52, 211, 153, 0.14);
-      --red: #f87171;
-      --red-soft: rgba(248, 113, 113, 0.14);
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --red: #fb7185;
+      --red-soft: rgba(244, 63, 94, 0.16);
       --amber: #fbbf24;
-      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65);
+      --nav-bg: rgba(11, 16, 29, 0.94);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; touch-action: pan-y; }
     body {
-      margin: 0; padding: 0 0 84px 0;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 14px; line-height: 1.45;
+      margin: 0;
+      padding: 0 0 calc(96px + env(safe-area-inset-bottom)) 0;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .container { max-width: 480px; margin: 0 auto; padding: 12px 14px; }
+    button, input, select { font-family: inherit; color: inherit; }
     .hidden { display: none !important; }
+    .container { width: 100%; max-width: 500px; margin: 0 auto; padding: 12px 14px 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
 
-    /* Top Bar */
+    /* ==================== TOPBAR ==================== */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 480px; margin: 0 auto;
+      max-width: 500px; margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 7px; }
-    .top-acts { display: flex; align-items: center; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, #6366f1 0%, #10b981 100%);
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+      box-shadow: 0 6px 16px -4px rgba(99, 102, 241, 0.55);
+    }
+    .brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      height: 31px; padding: 0 9px; border-radius: 999px;
+      background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--amber); font-size: 11.5px; font-weight: 800;
+    }
     .cur-pill {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      height: 31px; padding: 0 10px; border-radius: 999px; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      font-size: 11.5px; font-weight: 800; color: var(--text);
     }
     .icon-btn {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+      width: 31px; height: 31px; border-radius: 50%; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+      transition: transform 0.12s ease;
     }
-    .icon-btn:active, .cur-pill:active, .btn:active, .cat-head:active { transform: scale(0.98); }
+    .icon-btn:active { transform: scale(0.92); }
 
-    /* Cards */
+    /* ==================== CARDS & HERO ==================== */
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+      border-radius: 20px; padding: 15px; margin-bottom: 12px;
+      box-shadow: var(--shadow);
     }
-    .card-hdr {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    .sec-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 11px;
     }
-    .lbl {
-      font-size: 11px; font-weight: 800; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.45px;
-    }
-    .link-btn {
-      border: none; background: transparent; color: var(--accent);
-      font-size: 11px; font-weight: 800; cursor: pointer; padding: 2px 4px;
+    .sec-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+    .sec-link {
+      border: none; background: var(--accent-soft); color: var(--accent);
+      font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; cursor: pointer;
     }
 
-    /* Balance Card */
-    .bal-card {
-      background: linear-gradient(135deg, #4338ca, #2563eb);
-      color: #ffffff; border: none; border-radius: 20px; padding: 18px; margin-bottom: 12px;
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+    .hero-card {
+      position: relative; overflow: hidden; border-radius: 24px; padding: 18px 18px 16px;
+      margin-bottom: 12px; color: #ffffff;
+      background:
+        radial-gradient(ellipse 90% 65% at 92% 10%, rgba(16, 185, 129, 0.36), transparent 60%),
+        radial-gradient(ellipse 75% 60% at 8% 95%, rgba(99, 102, 241, 0.38), transparent 62%),
+        linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #064e3b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.55);
     }
-    .bal-lbl { font-size: 12px; opacity: 0.85; font-weight: 600; }
-    .bal-amt { font-size: 26px; font-weight: 900; margin: 4px 0 12px; font-variant-numeric: tabular-nums; }
-    .bal-sub-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .bal-mini {
-      background: rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 9px 11px;
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .hero-lbl { font-size: 11.5px; font-weight: 700; color: rgba(226, 232, 240, 0.78); letter-spacing: 0.03em; text-transform: uppercase; }
+    .cmp-badge {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.24); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35);
     }
-    .bal-mini span { display: block; font-size: 11px; opacity: 0.85; }
-    .bal-mini b { font-size: 13px; font-variant-numeric: tabular-nums; }
+    .cmp-badge.up { background: rgba(244, 63, 94, 0.24); color: #fecdd3; border-color: rgba(251, 113, 133, 0.35); }
+    .hero-bal {
+      font-size: clamp(26px, 7.2vw, 33px); font-weight: 900; letter-spacing: -0.025em;
+      line-height: 1.15; margin-bottom: 14px;
+    }
+    .hero-bal.neg { color: #fda4af; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px; padding: 9px 11px; backdrop-filter: blur(8px);
+    }
+    .hero-stat-lbl { font-size: 10.5px; color: rgba(226, 232, 240, 0.76); font-weight: 700; }
+    .hero-stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .hero-stat-val.in { color: #6ee7b7; }
+    .hero-stat-val.out { color: #fda4af; }
 
-    /* Period Switcher */
+    /* ==================== WALLETS CAROUSEL ==================== */
+    .wallets-scroll {
+      display: flex; gap: 9px; overflow-x: auto; padding: 2px 0 8px; margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .wallets-scroll::-webkit-scrollbar { display: none; }
+    .w-card {
+      flex: 0 0 132px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 17px; padding: 11px 12px; cursor: pointer;
+      box-shadow: var(--shadow); transition: transform 0.14s ease, border-color 0.15s;
+    }
+    .w-card:active { transform: scale(0.96); }
+    .w-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .w-ic { font-size: 19px; }
+    .w-cur { font-size: 9.5px; font-weight: 800; color: var(--muted); background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+    .w-name { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .w-val { font-size: 13.5px; font-weight: 800; color: var(--text); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .w-add {
+      flex: 0 0 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      background: transparent; border: 1.5px dashed var(--border-strong); border-radius: 17px;
+      color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* ==================== SEGMENTED PERIOD + DONUT ==================== */
     .seg-3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 5px; border-radius: 14px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: var(--surface-2); padding: 4px; border-radius: 13px; margin-bottom: 13px;
     }
     .seg-btn {
       border: none; background: transparent; color: var(--muted);
-      font-weight: 700; font-size: 13px; padding: 8px 6px; border-radius: 10px; cursor: pointer;
+      padding: 7px 4px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .seg-btn.active { background: var(--accent); color: #ffffff; }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
 
-    /* Minimalist SVG Donut Chart */
-    .chart-wrap { display: flex; align-items: center; gap: 14px; }
-    .donut-box { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
-    .donut-center {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center; pointer-events: none; padding: 12px;
+    .donut-wrap {
+      display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center;
     }
-    .donut-center span { font-size: 10px; color: var(--muted); font-weight: 700; }
-    .donut-center b { font-size: 12px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; word-break: break-word; }
-    .legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .donut-box { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+    .donut-center {
+      position: absolute; inset: 22px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; pointer-events: none;
+    }
+    .donut-c-lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .donut-c-val { font-size: 13.5px; font-weight: 900; color: var(--text); margin-top: 2px; }
+    .legend-list { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
     .leg-row {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 12px; padding: 3px 5px; border-radius: 8px; cursor: pointer;
+      padding: 5px 7px; border-radius: 10px; cursor: pointer; transition: background 0.12s;
     }
-    .leg-row:hover { background: var(--surface-2); }
-    .leg-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .leg-row:active, .leg-row.hl { background: var(--surface-2); }
+    .leg-l { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .leg-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
-    .leg-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .leg-pct { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .leg-val { font-weight: 800; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+    .leg-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .leg-r { text-align: right; flex-shrink: 0; }
+    .leg-pct { font-size: 11px; font-weight: 800; color: var(--text); }
+    .leg-amt { font-size: 10px; color: var(--muted); font-weight: 600; }
 
-    /* Category Breakdown Accordion Cards ("Qayerga sarflandi?") */
-    .cat-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 15px; margin-bottom: 9px; overflow: hidden; box-shadow: var(--shadow);
+    /* ==================== 14-DAY TREND BARS ==================== */
+    .trend-bars {
+      display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px;
+      height: 92px; align-items: end; padding-top: 8px;
     }
-    .cat-head {
-      padding: 12px 13px; cursor: pointer; user-select: none;
-    }
-    .cat-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .cat-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .cat-ic {
-      width: 38px; height: 38px; border-radius: 11px;
-      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
-    }
-    .cat-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .cat-title { font-weight: 800; font-size: 13.5px; }
-    .cat-cnt {
-      font-size: 10.5px; font-weight: 700; color: var(--muted);
-      background: var(--surface-2); padding: 1px 6px; border-radius: 999px;
-    }
-    .cat-preview {
-      font-size: 11.5px; color: var(--muted); margin-top: 2px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px;
-    }
-    .cat-right { text-align: right; flex-shrink: 0; }
-    .cat-amt { font-weight: 900; font-size: 13.5px; font-variant-numeric: tabular-nums; }
-    .cat-pct-row { font-size: 11px; color: var(--muted); font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
-    .cat-bar-track {
-      height: 5px; border-radius: 999px; background: var(--surface-2);
-      overflow: hidden; margin-top: 9px;
-    }
-    .cat-bar-fill { height: 100%; border-radius: 999px; }
+    .t-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 3px; }
+    .t-pair { display: flex; align-items: flex-end; gap: 1.5px; width: 100%; height: 74px; justify-content: center; }
+    .t-bar { width: 45%; min-height: 2px; border-radius: 3px 3px 1px 1px; transition: height 0.3s ease; }
+    .t-bar.in { background: var(--green); }
+    .t-bar.out { background: var(--red); }
+    .t-lbl { font-size: 8.5px; color: var(--muted); font-weight: 700; }
 
-    .cat-items {
-      border-top: 1px solid var(--border); background: var(--bg); padding: 6px 12px 8px;
-    }
-    .cat-sub-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 0; border-bottom: 1px solid var(--border);
-    }
-    .cat-sub-item:last-child { border-bottom: none; }
-    .sub-where { font-weight: 700; font-size: 13px; color: var(--text); }
-    .sub-meta { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
-    .sub-amt-col { text-align: right; flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+    /* ==================== BUDGET BARS ==================== */
+    .bud-item { margin-bottom: 11px; }
+    .bud-item:last-child { margin-bottom: 0; }
+    .bud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 12.5px; }
+    .bud-name { font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .bud-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .bud-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .bud-fill.ok { background: linear-gradient(90deg, #10b981, #34d399); }
+    .bud-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bud-fill.over { background: linear-gradient(90deg, #e11d48, #fb7185); }
+    .bud-sub { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    /* Pills & Tags */
-    .pill {
-      display: inline-flex; align-items: center; gap: 3px;
-      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px;
-      background: var(--surface-2); color: var(--text);
+    /* ==================== AI COACH CARD ==================== */
+    .ai-card {
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.14), rgba(16, 185, 129, 0.10));
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      border-radius: 20px; padding: 15px; margin-bottom: 12px;
     }
-    .pill.src { background: var(--accent-soft); color: var(--accent); }
-    .pill.orig { background: var(--surface-2); color: var(--muted); }
+    .ai-body { font-size: 13px; line-height: 1.55; color: var(--text); margin-top: 8px; }
+    .ai-body b { color: var(--accent); }
 
-    /* Date Group Header */
-    .date-hdr {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 11.5px; font-weight: 800; color: var(--muted);
-      padding: 8px 4px 6px; letter-spacing: 0.2px;
+    /* ==================== TRANSACTIONS LIST ==================== */
+    .search-inp {
+      width: 100%; height: 42px; border-radius: 13px; padding: 0 14px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      color: var(--text); font-size: 13.5px; font-weight: 600; outline: none; margin-bottom: 9px;
     }
-
-    /* Transaction / Debt Rows */
-    .item-row {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-      padding: 11px 12px; border-radius: 14px;
-      background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px;
-    }
-    .item-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
-    .item-ic {
-      width: 38px; height: 38px; border-radius: 11px; background: var(--surface-2);
-      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
-    }
-    .item-title { font-weight: 800; font-size: 13.5px; word-break: break-word; line-height: 1.3; }
-    .item-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
-    .item-time { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .item-right { text-align: right; flex-shrink: 0; }
-    .amt-in { color: var(--green); font-weight: 900; font-size: 13.5px; font-variant-numeric: tabular-nums; }
-    .amt-out { color: var(--red); font-weight: 900; font-size: 13.5px; font-variant-numeric: tabular-nums; }
-    .amt-orig { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 1px; }
-    .mini-acts { display: flex; gap: 5px; justify-content: flex-end; margin-top: 6px; }
-    .mini-btn {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 7px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .mini-btn.ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
-    .mini-btn.del { background: var(--red-soft); color: var(--red); border-color: transparent; }
-
-    /* Progress bar */
-    .prog-track { width: 100%; height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 7px 0; }
-    .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--green)); }
-
-    /* Filter Chips */
-    .chips { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-    .chips-scroll {
-      display: flex; gap: 6px; margin-bottom: 10px;
-      overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    }
-    .chips-scroll::-webkit-scrollbar { display: none; }
+    .search-inp:focus { border-color: var(--accent); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
     .chip {
       border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .chip.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
-    /* Buttons & Inputs */
+    .date-hdr { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 12px 4px 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tx-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 7px; cursor: pointer; transition: transform 0.12s ease;
+    }
+    .tx-row:active { transform: scale(0.985); }
+    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tx-ic {
+      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+      background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 19px;
+    }
+    .tx-title { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-amt { font-size: 13.5px; font-weight: 800; text-align: right; flex-shrink: 0; }
+    .tx-amt.in { color: var(--green); }
+    .tx-amt.out { color: var(--red); }
+    .tx-amt.tr { color: var(--accent); }
+
+    /* ==================== DEBTS / GOALS / RECURRING ==================== */
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+    .mini-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .mini-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .mini-val { font-size: 15px; font-weight: 900; margin-top: 3px; }
+    .item-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 13px; margin-bottom: 9px; box-shadow: var(--shadow);
+    }
+    .item-card.overdue { border-color: rgba(244, 63, 94, 0.52); }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .badge.red { background: var(--red-soft); color: var(--red); }
+    .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .badge.blue { background: var(--accent-soft); color: var(--accent); }
+    .item-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .sm-btn {
+      flex: 1; min-width: 72px; border: 1px solid var(--border-strong); background: var(--surface-2);
+      color: var(--text); border-radius: 11px; padding: 8px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      text-align: center;
+    }
+    .sm-btn.ok { background: var(--green-soft); color: var(--green); border-color: rgba(16, 185, 129, 0.32); }
+    .sm-btn.pri { background: var(--accent-soft); color: var(--accent); border-color: rgba(129, 140, 248, 0.32); }
+    .sm-btn.del { flex: 0 0 auto; min-width: 38px; background: var(--red-soft); color: var(--red); border-color: rgba(244, 63, 94, 0.32); }
+
+    /* ==================== BUTTONS & INPUTS ==================== */
     .btn {
-      width: 100%; border: none; border-radius: 12px; padding: 11px 14px;
-      font-size: 13px; font-weight: 800; cursor: pointer;
+      width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .field-lbl { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin: 0 0 4px 2px; text-transform: uppercase; }
-    .input {
-      width: 100%; padding: 10px 12px; border-radius: 11px;
-      background: var(--surface-2); border: 1.5px solid var(--border);
-      color: var(--text); font-size: 14px; font-weight: 600; outline: none; margin-bottom: 10px;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-pri { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #ffffff; box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.55); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.5); }
+    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.3); }
 
-    /* Bottom Navigation */
+    .lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 10px 0 6px; display: block; text-transform: uppercase; letter-spacing: 0.03em; }
+    .inp {
+      width: 100%; height: 44px; padding: 0 13px; border-radius: 13px;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      color: var(--text); font-size: 14px; font-weight: 700; outline: none;
+    }
+    .inp:focus { border-color: var(--accent); }
+    .amt-hero-inp {
+      width: 100%; height: 56px; padding: 0 14px; border-radius: 16px;
+      background: var(--surface-2); border: 1.5px solid var(--border-strong);
+      color: var(--text); font-size: 24px; font-weight: 900; text-align: center; outline: none;
+    }
+    .amt-hero-inp:focus { border-color: var(--accent); }
+    .quick-amts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .q-chip {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 10px; padding: 7px 4px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .cat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 6px; }
+    .cat-cell {
+      border: 1.5px solid var(--border); background: var(--surface-2); border-radius: 13px;
+      padding: 8px 3px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .cat-cell.active { border-color: var(--accent); background: var(--accent-soft); }
+    .cat-cell-ic { font-size: 20px; line-height: 1; }
+    .cat-cell-lbl { font-size: 9.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .cat-cell.active .cat-cell-lbl { color: var(--text); }
+
+    /* ==================== SETTINGS ROWS ==================== */
+    .set-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .set-row:last-child { border-bottom: none; }
+    .switch {
+      width: 46px; height: 26px; border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border-strong); position: relative; cursor: pointer; transition: background 0.2s;
+    }
+    .switch.on { background: #10b981; border-color: #10b981; }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+      border-radius: 50%; background: #ffffff; transition: transform 0.2s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+    .switch.on::after { transform: translateX(20px); }
+
+    /* ==================== BOTTOM NAV WITH CENTER + FAB ==================== */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px max(12px, env(safe-area-inset-bottom));
     }
     .bottom-nav-inner {
-      max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      max-width: 500px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr; align-items: center; gap: 2px;
     }
     .nav-btn {
       border: none; background: transparent; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 6px 4px; border-radius: 12px; cursor: pointer; font-size: 11px; font-weight: 700;
+      padding: 5px 2px; border-radius: 12px; cursor: pointer; font-size: 10.5px; font-weight: 700;
     }
-    .nav-btn span.ic { font-size: 18px; line-height: 1; }
-    .nav-btn.active { color: var(--accent); background: var(--surface-2); }
+    .nav-btn .ic { font-size: 18px; line-height: 1.1; }
+    .nav-btn.active { color: var(--accent); }
+    .fab-wrap { display: flex; justify-content: center; margin-top: -22px; }
+    .fab-btn {
+      width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--bg); cursor: pointer;
+      background: linear-gradient(135deg, #4f46e5 0%, #10b981 100%);
+      color: #ffffff; font-size: 28px; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 26px -4px rgba(79, 70, 229, 0.65);
+      transition: transform 0.14s ease;
+    }
+    .fab-btn:active { transform: scale(0.92); }
 
-    /* Modal & Toast */
+    /* ==================== MODALS & TOAST ==================== */
     .modal-bg {
-      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.58);
-      display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 10px 10px max(14px, env(safe-area-inset-bottom));
     }
     .modal-sheet {
-      width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 16px;
+      width: 100%; max-width: 470px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 24px; padding: 16px 16px 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .handle { width: 40px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 0 auto 12px; }
+    .modal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .modal-title { font-size: 16px; font-weight: 800; }
+
     #toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      z-index: 80; background: #0f172a; color: #f8fafc; padding: 9px 15px;
-      border-radius: 12px; font-size: 12px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 120;
+      background: var(--surface); color: var(--text); border: 1.5px solid var(--border-strong);
+      padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); max-width: 90%; text-align: center;
     }
+    .empty { text-align: center; padding: 22px 12px; color: var(--muted); font-size: 13px; font-weight: 600; }
   </style>
 </head>
 <body>
   <div id="toast" class="hidden"></div>
 
+  <!-- Sticky Glass Topbar -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">🤖 <span id="hdr-brand">Hisobchi AI</span></div>
-      <div class="top-acts">
-        <button id="cur-btn" class="cur-pill" onclick="toggleCurrency()">🇺🇿 UZS</button>
-        <button class="icon-btn" onclick="loadDashboard(true)" title="Yangilash">🔄</button>
-        <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" title="Tema">☀️</button>
+      <div class="brand">
+        <div class="brand-mark">💎</div>
+        <div>
+          <div id="brand-name" class="brand-title">Hisobchi AI</div>
+          <div id="hdr-rate" class="brand-sub">1$ = 12,186 so'm</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div id="streak-pill" class="streak-pill hidden">🔥 0</div>
+        <button id="cur-btn" class="cur-pill" onclick="toggleCurrency()">UZS</button>
+        <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" aria-label="Rejim">☀️</button>
+        <button class="icon-btn" onclick="loadDashboard(true)" aria-label="Yangilash">🔄</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- ==================== 1. HISOBOT TABI ==================== -->
-    <section id="view-report">
-      <div class="bal-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="bal-lbl">Joriy umumiy balans</span>
-          <span id="rate-tag" style="font-size:11px;opacity:0.85;font-weight:700;">1$ = 12,085</span>
+    <!-- ==================== 1. ASOSIY (DASHBOARD) ==================== -->
+    <section id="view-dashboard">
+      <!-- Hero Net Worth Card -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <span class="hero-lbl">Umumiy kapital</span>
+          <span id="cmp-badge" class="cmp-badge hidden"></span>
         </div>
-        <div id="bal-main" class="bal-amt">0 so'm</div>
-        <div class="bal-sub-row">
-          <div class="bal-mini"><span id="rep-in-lbl">📥 Daromad (Bu oy)</span><b id="rep-in">+0</b></div>
-          <div class="bal-mini"><span id="rep-out-lbl">📤 Xarajat (Bu oy)</span><b id="rep-out">-0</b></div>
+        <div id="hero-bal" class="hero-bal mono">0 so'm</div>
+        <div class="hero-grid">
+          <div class="hero-stat">
+            <div class="hero-stat-lbl" id="hero-in-lbl">📥 Shu oy kirim</div>
+            <div id="hero-in" class="hero-stat-val in mono">+0</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-lbl" id="hero-out-lbl">📤 Shu oy chiqim</div>
+            <div id="hero-out" class="hero-stat-val out mono">-0</div>
+          </div>
         </div>
       </div>
 
-      <div class="seg-3">
-        <button id="p-day" class="seg-btn" onclick="switchPeriod('day')">Kunlik</button>
-        <button id="p-week" class="seg-btn" onclick="switchPeriod('week')">Haftalik</button>
-        <button id="p-month" class="seg-btn active" onclick="switchPeriod('month')">Oylik</button>
+      <!-- Wallets Horizontal Carousel -->
+      <div class="sec-hdr" style="margin-bottom:6px;">
+        <span class="sec-title">👛 Hamyonlarim</span>
+        <button class="sec-link" onclick="openQuickAdd('TRANSFER')">🔁 O'tkazma</button>
       </div>
+      <div id="wallets-strip" class="wallets-scroll"></div>
 
+      <!-- Period Donut Analytics -->
       <div class="card">
-        <div class="card-hdr">
-          <div class="lbl">Xarajatlar grafigi</div>
-          <span id="rep-period-lbl" style="font-size:11px;color:var(--muted);font-weight:700;"></span>
+        <div class="seg-3">
+          <button id="per-day" class="seg-btn" onclick="setPeriod('day')">Bugun</button>
+          <button id="per-week" class="seg-btn" onclick="setPeriod('week')">7 kun</button>
+          <button id="per-month" class="seg-btn active" onclick="setPeriod('month')">Shu oy</button>
         </div>
-        <div id="chart-area" class="chart-wrap">
-          <div style="width:100%;text-align:center;color:var(--muted);padding:18px 0;">Ma'lumot yuklanmoqda...</div>
-        </div>
+        <div id="donut-area"></div>
       </div>
 
-      <div id="cat-breakdown-wrap">
-        <div class="card-hdr" style="padding: 0 2px;">
-          <div class="lbl">Qayerga va qancha sarflandi?</div>
-          <button id="expand-all-btn" class="link-btn hidden" onclick="toggleExpandAll()">Hammasini yoyish</button>
+      <!-- 14-Day Cashflow Bar Chart -->
+      <div class="card">
+        <div class="sec-hdr">
+          <span class="sec-title">📈 Oxirgi 14 kun oqimi</span>
+          <span style="font-size:11px;color:var(--muted);font-weight:700;"><span style="color:var(--green);">■</span> Kirim &nbsp;<span style="color:var(--red);">■</span> Chiqim</span>
         </div>
-        <div id="cat-breakdown-list"></div>
+        <div id="trend-bars" class="trend-bars"></div>
       </div>
 
-      <div id="sources-card" class="card hidden">
-        <div class="lbl" style="margin-bottom:8px;">To'lov manbalari bo'yicha</div>
-        <div id="sources-list"></div>
+      <!-- Monthly Budgets (CoinKeeper) -->
+      <div class="card">
+        <div class="sec-hdr">
+          <span class="sec-title">🎯 Oylik byudjet limitlari</span>
+          <button class="sec-link" onclick="openBudgetModal()">+ Limit</button>
+        </div>
+        <div id="budgets-list"></div>
+      </div>
+
+      <!-- AI Financial Coach Card -->
+      <div class="ai-card">
+        <div class="sec-hdr" style="margin-bottom:4px;">
+          <span class="sec-title">🧠 Shaxsiy AI Maslahatchi</span>
+          <button id="ai-btn" class="sec-link" onclick="fetchAiInsight()">✨ Tahlil olish</button>
+        </div>
+        <div id="ai-body" class="ai-body" style="color:var(--muted);">
+          Xarajatlaringiz, byudjet va tejash imkoniyatlari bo'yicha shaxsiy AI tahlil olish uchun tugmani bosing.
+        </div>
       </div>
     </section>
 
-    <!-- ==================== 2. TARIX TABI ==================== -->
+    <!-- ==================== 2. TARIX (LEDGER) ==================== -->
     <section id="view-history" class="hidden">
+      <input id="tx-search" class="search-inp" type="text" placeholder="🔍 Qidirish (taksi, osh, karta...)" oninput="renderHistory()" />
       <div class="chips">
-        <button id="tf-ALL" class="chip active" onclick="setTxFilter('ALL')">Hammasi</button>
-        <button id="tf-EXPENSE" class="chip" onclick="setTxFilter('EXPENSE')">📤 Xarajatlar</button>
-        <button id="tf-INCOME" class="chip" onclick="setTxFilter('INCOME')">📥 Daromadlar</button>
+        <button class="chip active" data-txf="ALL" onclick="setTxFilter('ALL', this)">Barchasi</button>
+        <button class="chip" data-txf="EXPENSE" onclick="setTxFilter('EXPENSE', this)">📤 Chiqim</button>
+        <button class="chip" data-txf="INCOME" onclick="setTxFilter('INCOME', this)">📥 Kirim</button>
+        <button class="chip" data-txf="TRANSFER" onclick="setTxFilter('TRANSFER', this)">🔁 O'tkazma</button>
       </div>
-      <div id="cat-filter-row" class="chips-scroll hidden"></div>
-      <div id="tx-list"></div>
+      <div id="history-list"></div>
     </section>
 
-    <!-- ==================== 3. QARZLAR TABI ==================== -->
+    <!-- ==================== 3. QARZLAR (pDaftar PRO) ==================== -->
     <section id="view-debts" class="hidden">
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div class="card" style="margin:0;text-align:center;">
-          <div class="lbl" style="margin-bottom:4px;">Menga qarzdorlar</div>
-          <div id="debt-given-tot" style="font-weight:900;font-size:15px;color:var(--green);">0</div>
+      <div class="split-2">
+        <div class="mini-box">
+          <div class="mini-lbl">📤 Menga qarzdorlar</div>
+          <div id="d-given-tot" class="mini-val mono" style="color:var(--green);">0</div>
         </div>
-        <div class="card" style="margin:0;text-align:center;">
-          <div class="lbl" style="margin-bottom:4px;">Men qarzdorman</div>
-          <div id="debt-taken-tot" style="font-weight:900;font-size:15px;color:var(--red);">0</div>
+        <div class="mini-box">
+          <div class="mini-lbl">📥 Men qarzdorman</div>
+          <div id="d-taken-tot" class="mini-val mono" style="color:var(--red);">0</div>
         </div>
       </div>
+      <button class="btn btn-pri" style="margin-bottom:12px;" onclick="openDebtModal()">+ Yangi qarz qo'shish</button>
       <div id="debts-list"></div>
     </section>
 
-    <!-- ==================== 4. KOPILKA & SOZLAMALAR TABI ==================== -->
-    <section id="view-goals" class="hidden">
-      <div id="goals-list"></div>
-
+    <!-- ==================== 4. REJA (KOPILKA + DOIMIY + SOZLAMALAR) ==================== -->
+    <section id="view-plan" class="hidden">
+      <!-- Kopilka -->
       <div class="card">
-        <div class="lbl" style="margin-bottom:8px;">Sozlamalar</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px;border-bottom:1px solid var(--border);margin-bottom:12px;">
-          <div>
-            <div style="font-weight:700;font-size:13px;">🌙 Kechki hisobot (21:00)</div>
-            <div style="font-size:11px;color:var(--muted);">Har kecha kunlik xulosa yuborish</div>
-          </div>
-          <button id="daily-btn" class="cur-pill" onclick="toggleDaily()">🟢 Yoqilgan</button>
+        <div class="sec-hdr">
+          <span class="sec-title">🏦 Kopilka (Jamg'arma)</span>
+          <button class="sec-link" onclick="openGoalModal()">+ Maqsad</button>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-          <span style="color:var(--muted);">Tarif holati:</span>
-          <b id="access-lbl">🟢 Test</b>
+        <div id="goals-list"></div>
+      </div>
+
+      <!-- Recurring Payments -->
+      <div class="card">
+        <div class="sec-hdr">
+          <span class="sec-title">🔁 Doimiy oylik to'lovlar</span>
+          <button class="sec-link" onclick="openRecurringModal()">+ To'lov</button>
+        </div>
+        <div id="recurring-list"></div>
+      </div>
+
+      <!-- Settings -->
+      <div class="card">
+        <div class="sec-hdr"><span class="sec-title">⚙️ Sozlamalar</span></div>
+        <div class="set-row">
+          <div>
+            <div style="font-weight:800;">Asosiy valyuta</div>
+            <div style="font-size:11.5px;color:var(--muted);">So'm (UZS) yoki Dollar ($)</div>
+          </div>
+          <button id="set-cur-btn" class="cur-pill" onclick="toggleCurrency()">UZS</button>
+        </div>
+        <div class="set-row">
+          <div>
+            <div style="font-weight:800;">🌙 Kechki hisobot (21:00)</div>
+            <div style="font-size:11.5px;color:var(--muted);">Har kecha kunlik yakun</div>
+          </div>
+          <div id="sw-daily" class="switch on" onclick="toggleDaily()"></div>
+        </div>
+        <div class="set-row">
+          <div>
+            <div style="font-weight:800;">🧠 Haftalik AI tahlil</div>
+            <div style="font-size:11.5px;color:var(--muted);">Har yakshanba 19:00 da maslahat</div>
+          </div>
+          <div id="sw-weekly" class="switch on" onclick="toggleWeeklyAi()"></div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Bottom Navigation with Center + FAB -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
-      <button id="nav-report" class="nav-btn active" onclick="switchTab('report')"><span class="ic">📊</span><span>Hisobot</span></button>
+      <button id="nav-dashboard" class="nav-btn active" onclick="switchTab('dashboard')"><span class="ic">📊</span><span>Asosiy</span></button>
       <button id="nav-history" class="nav-btn" onclick="switchTab('history')"><span class="ic">📋</span><span>Tarix</span></button>
+      <div class="fab-wrap">
+        <button class="fab-btn" onclick="openQuickAdd('EXPENSE')" aria-label="Qo'shish">+</button>
+      </div>
       <button id="nav-debts" class="nav-btn" onclick="switchTab('debts')"><span class="ic">🤝</span><span>Qarzlar</span></button>
-      <button id="nav-goals" class="nav-btn" onclick="switchTab('goals')"><span class="ic">🏦</span><span>Kopilka</span></button>
+      <button id="nav-plan" class="nav-btn" onclick="switchTab('plan')"><span class="ic">💎</span><span>Reja</span></button>
     </div>
   </nav>
 
-  <!-- Edit TX Modal -->
-  <div id="edit-modal" class="modal-bg hidden" onclick="if(event.target===this) closeEditModal()">
+  <!-- ==================== MODAL: QUICK ADD (+ EXPENSE / INCOME / TRANSFER) ==================== -->
+  <div id="modal-add" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-add')">
     <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <b style="font-size:15px;">✏️ Yozuvni tahrirlash</b>
-        <button class="icon-btn" onclick="closeEditModal()">✕</button>
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">⚡️ Tezkor kiritish</div>
+        <button class="icon-btn" onclick="closeModal('modal-add')">✕</button>
       </div>
-      <label class="field-lbl">Summa (<span id="edit-cur-lbl">UZS</span>)</label>
-      <input id="edit-amt" class="input" type="number" step="any" placeholder="Summa" />
-      <label class="field-lbl">Qayerga / nima uchun ishlatilgan?</label>
-      <input id="edit-desc" class="input" type="text" maxlength="120" placeholder="Masalan: Yandex taksi, Tushlik..." />
-      <label class="field-lbl">Kategoriya</label>
-      <select id="edit-cat" class="input"></select>
-      <div class="grid-2">
-        <button class="btn btn-ghost" onclick="closeEditModal()">Bekor</button>
-        <button class="btn btn-primary" onclick="saveTxEdit()">Saqlash ✅</button>
+      <div class="seg-3">
+        <button id="add-t-EXPENSE" class="seg-btn active" onclick="setAddType('EXPENSE')">📤 Chiqim</button>
+        <button id="add-t-INCOME" class="seg-btn" onclick="setAddType('INCOME')">📥 Kirim</button>
+        <button id="add-t-TRANSFER" class="seg-btn" onclick="setAddType('TRANSFER')">🔁 O'tkazma</button>
       </div>
+
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="add-amount" class="amt-hero-inp mono" type="number" inputmode="decimal" placeholder="0" />
+        <button id="add-cur-btn" class="cur-pill" style="height:56px;min-width:64px;border-radius:16px;" onclick="toggleAddCur()">UZS</button>
+      </div>
+      <div class="quick-amts">
+        <button class="q-chip mono" onclick="bumpAddAmt(10000)">+10k</button>
+        <button class="q-chip mono" onclick="bumpAddAmt(50000)">+50k</button>
+        <button class="q-chip mono" onclick="bumpAddAmt(100000)">+100k</button>
+        <button class="q-chip mono" onclick="bumpAddAmt(500000)">+500k</button>
+      </div>
+
+      <label id="add-w-lbl" class="lbl">Hamyon</label>
+      <div id="add-wallets" class="chips" style="margin-bottom:4px;"></div>
+
+      <div id="add-to-wallet-wrap" class="hidden">
+        <label class="lbl">Qayerga o'tkaziladi</label>
+        <div id="add-to-wallets" class="chips" style="margin-bottom:4px;"></div>
+      </div>
+
+      <div id="add-cat-wrap">
+        <label class="lbl">Kategoriya</label>
+        <div id="add-cats" class="cat-grid"></div>
+      </div>
+
+      <label class="lbl">Izoh (ixtiyoriy)</label>
+      <input id="add-desc" class="inp" type="text" placeholder="Masalan: Tushlik, Yandex taksi..." />
+
+      <button id="add-submit-btn" class="btn btn-green" style="margin-top:14px;" onclick="submitQuickAdd()">✅ Saqlash</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT TRANSACTION ==================== -->
+  <div id="modal-edit-tx" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-edit-tx')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">✏️ Yozuvni tahrirlash</div>
+        <button class="icon-btn" onclick="closeModal('modal-edit-tx')">✕</button>
+      </div>
+      <input id="etx-id" type="hidden" />
+      <label class="lbl">Summa</label>
+      <div style="display:flex;gap:8px;">
+        <input id="etx-amt" class="inp mono" type="number" inputmode="decimal" />
+        <select id="etx-cur" class="inp" style="width:92px;"><option value="UZS">UZS</option><option value="USD">USD</option></select>
+      </div>
+      <label class="lbl">Kategoriya</label>
+      <select id="etx-cat" class="inp"></select>
+      <label class="lbl">Hamyon</label>
+      <select id="etx-wallet" class="inp"></select>
+      <label class="lbl">Izoh</label>
+      <input id="etx-desc" class="inp" type="text" />
+      <div class="split-2" style="margin-top:14px;margin-bottom:0;">
+        <button class="btn btn-red" onclick="deleteEditTx()">🗑 O'chirish</button>
+        <button class="btn btn-pri" onclick="saveEditTx()">💾 Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WALLET CREATE / EDIT ==================== -->
+  <div id="modal-wallet" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-wallet')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div id="mw-title" class="modal-title">👛 Hamyon sozlash</div>
+        <button class="icon-btn" onclick="closeModal('modal-wallet')">✕</button>
+      </div>
+      <input id="mw-id" type="hidden" />
+      <label class="lbl">Hamyon nomi</label>
+      <input id="mw-name" class="inp" type="text" placeholder="Masalan: Uzcard, Humo, Naqd" />
+      <div class="split-2" style="margin-bottom:0;">
+        <div>
+          <label class="lbl">Ikonka</label>
+          <select id="mw-icon" class="inp">
+            <option value="💳">💳 Karta</option>
+            <option value="💵">💵 Naqd</option>
+            <option value="🇺🇸">🇺🇸 Dollar</option>
+            <option value="🏦">🏦 Bank</option>
+            <option value="💰">💰 Zaxira</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Valyuta</label>
+          <select id="mw-cur" class="inp"><option value="UZS">UZS (so'm)</option><option value="USD">USD ($)</option></select>
+        </div>
+      </div>
+      <label class="lbl">Boshlang'ich balans (hozirda qancha bor)</label>
+      <input id="mw-init" class="inp mono" type="number" inputmode="decimal" placeholder="0" />
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button id="mw-del-btn" class="btn btn-red hidden" style="width:auto;padding:13px 16px;" onclick="deleteWalletAction()">🗑</button>
+        <button class="btn btn-pri" onclick="saveWalletAction()">💾 Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BUDGET LIMIT ==================== -->
+  <div id="modal-budget" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-budget')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">🎯 Oylik byudjet limiti</div>
+        <button class="icon-btn" onclick="closeModal('modal-budget')">✕</button>
+      </div>
+      <label class="lbl">Kategoriya</label>
+      <select id="mb-cat" class="inp"></select>
+      <label class="lbl">Oylik limit summasi (so'm)</label>
+      <input id="mb-amt" class="inp mono" type="number" inputmode="numeric" placeholder="Masalan: 1500000" />
+      <button class="btn btn-pri" style="margin-top:14px;" onclick="saveBudgetAction()">✅ Limit o'rnatish</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEW DEBT & PARTIAL REPAY ==================== -->
+  <div id="modal-debt" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-debt')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">🤝 Yangi qarz qo'shish</div>
+        <button class="icon-btn" onclick="closeModal('modal-debt')">✕</button>
+      </div>
+      <div class="split-2" style="margin-bottom:4px;">
+        <button id="md-GIVEN" class="sm-btn ok" onclick="setDebtType('GIVEN')">📤 Qarz berdim</button>
+        <button id="md-TAKEN" class="sm-btn" onclick="setDebtType('TAKEN')">📥 Qarz oldim</button>
+      </div>
+      <label class="lbl">Kim bilan (ism)</label>
+      <input id="md-person" class="inp" type="text" placeholder="Masalan: Aziz" />
+      <label class="lbl">Summa</label>
+      <div style="display:flex;gap:8px;">
+        <input id="md-amt" class="inp mono" type="number" inputmode="decimal" placeholder="0" />
+        <select id="md-cur" class="inp" style="width:92px;"><option value="UZS">UZS</option><option value="USD">USD</option></select>
+      </div>
+      <label class="lbl">Qaytarish sanasi (ixtiyoriy)</label>
+      <input id="md-due" class="inp" type="date" />
+      <label class="lbl">Izoh (ixtiyoriy)</label>
+      <input id="md-note" class="inp" type="text" placeholder="Qisqa izoh" />
+      <button class="btn btn-pri" style="margin-top:14px;" onclick="saveDebtAction()">✅ Saqlash</button>
+    </div>
+  </div>
+
+  <div id="modal-repay" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-repay')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div id="mr-title" class="modal-title">💰 Qisman to'lash</div>
+        <button class="icon-btn" onclick="closeModal('modal-repay')">✕</button>
+      </div>
+      <input id="mr-id" type="hidden" />
+      <label class="lbl">Qancha qaytarildi</label>
+      <div style="display:flex;gap:8px;">
+        <input id="mr-amt" class="inp mono" type="number" inputmode="decimal" placeholder="0" />
+        <select id="mr-cur" class="inp" style="width:92px;"><option value="UZS">UZS</option><option value="USD">USD</option></select>
+      </div>
+      <button class="btn btn-green" style="margin-top:14px;" onclick="submitDebtRepay()">✅ Qayd etish</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEW GOAL / GOAL DEPOSIT / RECURRING ==================== -->
+  <div id="modal-goal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-goal')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">🏦 Yangi kopilka maqsadi</div>
+        <button class="icon-btn" onclick="closeModal('modal-goal')">✕</button>
+      </div>
+      <label class="lbl">Maqsad nomi</label>
+      <input id="mg-title" class="inp" type="text" placeholder="Masalan: Mashina, iPhone, Sayohat" />
+      <label class="lbl">Maqsad summasi</label>
+      <div style="display:flex;gap:8px;">
+        <input id="mg-amt" class="inp mono" type="number" inputmode="decimal" placeholder="0" />
+        <select id="mg-cur" class="inp" style="width:92px;"><option value="UZS">UZS</option><option value="USD">USD</option></select>
+      </div>
+      <button class="btn btn-pri" style="margin-top:14px;" onclick="saveGoalAction()">🎯 Yaratish</button>
+    </div>
+  </div>
+
+  <div id="modal-gdep" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-gdep')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div id="mgd-title" class="modal-title">💰 Kopilkaga qo'shish</div>
+        <button class="icon-btn" onclick="closeModal('modal-gdep')">✕</button>
+      </div>
+      <input id="mgd-id" type="hidden" />
+      <label class="lbl">Summa</label>
+      <div style="display:flex;gap:8px;">
+        <input id="mgd-amt" class="inp mono" type="number" inputmode="decimal" placeholder="0" />
+        <select id="mgd-cur" class="inp" style="width:92px;"><option value="UZS">UZS</option><option value="USD">USD</option></select>
+      </div>
+      <button class="btn btn-green" style="margin-top:14px;" onclick="submitGoalDeposit()">➕ Qo'shish</button>
+    </div>
+  </div>
+
+  <div id="modal-rec" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-rec')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">🔁 Yangi doimiy to'lov</div>
+        <button class="icon-btn" onclick="closeModal('modal-rec')">✕</button>
+      </div>
+      <label class="lbl">To'lov nomi</label>
+      <input id="mrec-title" class="inp" type="text" placeholder="Masalan: Ijara, Wi-Fi, Kredit" />
+      <label class="lbl">Summa</label>
+      <div style="display:flex;gap:8px;">
+        <input id="mrec-amt" class="inp mono" type="number" inputmode="decimal" placeholder="0" />
+        <select id="mrec-cur" class="inp" style="width:92px;"><option value="UZS">UZS</option><option value="USD">USD</option></select>
+      </div>
+      <div class="split-2" style="margin-bottom:0;">
+        <div>
+          <label class="lbl">Kategoriya</label>
+          <select id="mrec-cat" class="inp"></select>
+        </div>
+        <div>
+          <label class="lbl">Har oy sanasi (1–31)</label>
+          <input id="mrec-day" class="inp mono" type="number" min="1" max="31" value="1" />
+        </div>
+      </div>
+      <button class="btn btn-pri" style="margin-top:14px;" onclick="saveRecurringAction()">✅ Saqlash</button>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     const urlParams = new URLSearchParams(window.location.search);
-    const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#f97316', '#64748b'];
+    const PALETTE = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#06b6d4', '#a855f7', '#ec4899', '#84cc16', '#f97316', '#64748b'];
 
     const state = {
       apiUrl: '',
       period: 'month',
+      tab: 'dashboard',
       txFilter: 'ALL',
-      catFilter: 'ALL',
-      expandedCats: new Set(),
-      didInitialExpand: false,
-      displayCurrency: 'UZS',
-      usdRate: 12085,
       data: null,
-      editingTx: null,
+      addType: 'EXPENSE',
+      addCur: 'UZS',
+      addWalletId: 0,
+      addToWalletId: 0,
+      addCat: 'oziq_ovqat',
+      debtType: 'GIVEN',
+      hlCat: null,
     };
 
-    function escapeHtml(v) {
+    function esc(v) {
       return String(v == null ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
+    function sanitizeAiHtml(raw) {
+      return esc(raw || '')
+        .replace(/&lt;b&gt;/gi, '<b>').replace(/&lt;\/b&gt;/gi, '</b>')
+        .replace(/&lt;i&gt;/gi, '<i>').replace(/&lt;\/i&gt;/gi, '</i>')
+        .replace(/\n/g, '<br/>');
+    }
+    function haptic(type = 'light') {
+      try {
+        if (!tg?.HapticFeedback) return;
+        if (['success', 'warning', 'error'].includes(type)) tg.HapticFeedback.notificationOccurred(type);
+        else tg.HapticFeedback.impactOccurred(type);
+      } catch (e) {}
+    }
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.innerText = msg;
       el.classList.remove('hidden');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      clearTimeout(window._tT);
+      window._tT = setTimeout(() => el.classList.add('hidden'), 2600);
     }
-
-    function fmtMoney(uzs) {
-      const n = Number(uzs || 0);
-      if (state.displayCurrency === 'USD') {
-        const usd = n / Math.max(1, state.usdRate);
-        return (usd < 0 ? '-$' : '$') + Math.abs(usd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function fmtMoney(uzs, forceCur = null) {
+      const cur = forceCur || state.data?.display_currency || 'UZS';
+      const rate = Number(state.data?.usd_rate || 12186);
+      const val = Number(uzs || 0);
+      if (cur === 'USD') {
+        const d = val / Math.max(1, rate);
+        return (d < 0 ? '-$' : '$') + Math.abs(d).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
-      return (n < 0 ? '-' : '') + Math.abs(Math.round(n)).toLocaleString('uz-UZ') + " so'm";
+      return Math.round(val).toLocaleString('uz-UZ') + " so'm";
     }
-
-    function fmtShort(uzs) {
-      const n = Number(uzs || 0);
-      if (state.displayCurrency === 'USD') {
-        const usd = n / Math.max(1, state.usdRate);
-        return '$' + (usd >= 100 ? Math.round(usd).toLocaleString('en-US') : usd.toFixed(1));
+    function fmtWalletNative(w) {
+      if (w.currency === 'USD') {
+        const v = Number(w.balance_native || 0);
+        return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
       }
-      const abs = Math.abs(n);
-      if (abs >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + ' mln';
-      if (abs >= 1_000) return Math.round(n / 1_000) + ' ming';
-      return Math.round(n) + '';
+      return Math.round(Number(w.balance_native || 0)).toLocaleString('uz-UZ') + " so'm";
     }
 
-    function fmtOrigTag(amtOrig, cur) {
-      if (!cur) return '';
-      if (cur === 'USD' && state.displayCurrency === 'UZS') {
-        return '$' + Number(amtOrig).toLocaleString('en-US', { maximumFractionDigits: 2 });
-      }
-      if (cur === 'UZS' && state.displayCurrency === 'USD') {
-        return Math.round(Number(amtOrig)).toLocaleString('uz-UZ') + " so'm";
-      }
-      return '';
+    /* ==================== THEME ==================== */
+    let isDark = localStorage.getItem('hisobchi_theme') !== 'light';
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.innerText = isDark ? '☀️' : '🌙';
+      try {
+        if (tg?.setHeaderColor) tg.setHeaderColor(isDark ? '#070b14' : '#f1f5fa');
+        if (tg?.setBackgroundColor) tg.setBackgroundColor(isDark ? '#070b14' : '#f1f5fa');
+      } catch (e) {}
+    }
+    function toggleTheme() {
+      isDark = !isDark;
+      localStorage.setItem('hisobchi_theme', isDark ? 'dark' : 'light');
+      haptic('light');
+      applyTheme();
     }
 
-    function fmtDateLabel(isoDate) {
-      if (!isoDate || isoDate.length < 10) return isoDate || '';
-      const now = new Date(Date.now() + 5 * 3600 * 1000);
-      const todayIso = now.toISOString().slice(0, 10);
-      const yest = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
-      const parts = isoDate.split('-');
-      const shortD = `${parts[2]}.${parts[1]}`;
-      if (isoDate === todayIso) return `Bugun · ${shortD}`;
-      if (isoDate === yest) return `Kecha · ${shortD}`;
-      return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    }
-
-    function fmtShortDate(isoDate) {
-      if (!isoDate || isoDate.length < 10) return isoDate || '';
-      const p = isoDate.split('-');
-      return `${p[2]}.${p[1]}`;
-    }
-
+    /* ==================== API AUTH & URL RESOLUTION ==================== */
     function sanitizeApiUrl(raw) {
       if (!raw || typeof raw !== 'string') return '';
-      let val = raw.trim();
+      let v = raw.trim();
+      try { if (v.includes('%3A') || v.includes('%2F')) v = decodeURIComponent(v); } catch (e) { return ''; }
       try {
-        if (val.includes('%3A') || val.includes('%2F')) val = decodeURIComponent(val);
-      } catch (e) { return ''; }
-      try {
-        const u = new URL(val);
+        const u = new URL(v);
         if (u.protocol !== 'https:') return '';
         if (!/^[a-z0-9-]+\.trycloudflare\.com$/.test((u.hostname || '').toLowerCase())) return '';
         return `${u.protocol}//${u.host}`;
       } catch (e) { return ''; }
     }
-
-    function apiFetch(url, opts = {}) {
-      const headers = Object.assign({}, opts.headers || {});
-      try {
-        const u = new URL(url, window.location.origin);
-        if (tg && tg.initData && sanitizeApiUrl(`${u.protocol}//${u.host}`)) {
-          headers['X-Telegram-Init-Data'] = tg.initData;
-        }
-      } catch (e) {}
-      return fetch(url, Object.assign({}, opts, { headers }));
-    }
-
     async function ensureApiUrl() {
       state.apiUrl = sanitizeApiUrl(state.apiUrl);
       if (state.apiUrl) {
         try {
-          const ctrl = new AbortController();
-          const tid = setTimeout(() => ctrl.abort(), 2500);
-          const r = await fetch(`${state.apiUrl}/api/ping`, { signal: ctrl.signal, cache: 'no-store' });
-          clearTimeout(tid);
+          const c = new AbortController(); const t = setTimeout(() => c.abort(), 2500);
+          const r = await fetch(`${state.apiUrl}/api/ping`, { signal: c.signal, cache: 'no-store' });
+          clearTimeout(t);
           if (r.ok) return state.apiUrl;
         } catch (e) {}
       }
@@ -552,379 +980,302 @@
           const clean = sanitizeApiUrl(d && d.api_url);
           if (clean) {
             state.apiUrl = clean;
-            localStorage.setItem('hisobchi_api_url', state.apiUrl);
-            return state.apiUrl;
+            localStorage.setItem('hisobchi_api_url', clean);
+            return clean;
           }
         }
       } catch (e) {}
-      if (!state.apiUrl) {
-        const cached = sanitizeApiUrl(localStorage.getItem('hisobchi_api_url') || '');
-        if (cached) state.apiUrl = cached; else localStorage.removeItem('hisobchi_api_url');
-      }
       return state.apiUrl;
     }
-
-    function applyTheme(dark) {
-      document.documentElement.classList.toggle('dark', dark);
-      document.getElementById('theme-btn').innerText = dark ? '☀️' : '🌙';
-      localStorage.setItem('hisobchi_theme', dark ? 'dark' : 'light');
-    }
-    function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
-
-    function switchTab(t) {
-      ['report', 'history', 'debts', 'goals'].forEach(k => {
-        document.getElementById(`view-${k}`).classList.toggle('hidden', k !== t);
-        document.getElementById(`nav-${k}`).classList.toggle('active', k === t);
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    async function apiCall(path, method = 'GET', body = null) {
+      const api = await ensureApiUrl();
+      if (!api) throw new Error('Serverga ulanib bo\'lmadi');
+      const headers = { 'Content-Type': 'application/json' };
+      if (tg && tg.initData) headers['X-Telegram-Init-Data'] = tg.initData;
+      const opts = { method, headers, cache: 'no-store' };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const r = await fetch(`${api}${path}`, opts);
+      const d = await r.json();
+      if (!r.ok || !d.success) throw new Error(d.error || 'Xatolik');
+      return d;
     }
 
-    function switchPeriod(p) {
-      state.period = p;
-      state.didInitialExpand = false;
-      state.expandedCats.clear();
-      ['day', 'week', 'month'].forEach(k => document.getElementById(`p-${k}`).classList.toggle('active', k === p));
-      loadDashboard(false);
-    }
-
-    function setTxFilter(f) {
-      state.txFilter = f;
-      state.catFilter = 'ALL';
-      ['ALL', 'EXPENSE', 'INCOME'].forEach(k => {
-        const el = document.getElementById(`tf-${k}`);
-        if (el) el.classList.toggle('active', k === f);
-      });
-      renderHistory();
-    }
-
-    function setCatFilter(catKey) {
-      state.catFilter = catKey;
-      renderHistory();
-    }
-
-    function toggleCatAccordion(catKey) {
-      if (state.expandedCats.has(catKey)) state.expandedCats.delete(catKey);
-      else state.expandedCats.add(catKey);
-      renderCategoryBreakdown(state.data?.report?.categories || []);
-    }
-
-    function focusCategory(catKey) {
-      state.expandedCats.add(catKey);
-      renderCategoryBreakdown(state.data?.report?.categories || []);
-      const el = document.getElementById(`cat-card-${catKey}`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function toggleExpandAll() {
-      const cats = state.data?.report?.categories || [];
-      if (state.expandedCats.size >= cats.length) {
-        state.expandedCats.clear();
-      } else {
-        cats.forEach(c => state.expandedCats.add(c.key));
+    /* ==================== LOAD & RENDER DASHBOARD ==================== */
+    async function loadDashboard(manual = false) {
+      if (manual) haptic('light');
+      try {
+        const d = await apiCall(`/api/dashboard?period=${state.period}&_t=${Date.now()}`);
+        state.data = d;
+        renderAll();
+        if (manual) showToast('Yangilandi ✅');
+      } catch (e) {
+        if (manual) showToast(e.message || 'Ulanish xatoligi');
       }
-      renderCategoryBreakdown(cats);
-    }
-
-    function openCategoryInHistory(catKey) {
-      state.txFilter = 'EXPENSE';
-      state.catFilter = catKey;
-      ['ALL', 'EXPENSE', 'INCOME'].forEach(k => {
-        const el = document.getElementById(`tf-${k}`);
-        if (el) el.classList.toggle('active', k === 'EXPENSE');
-      });
-      switchTab('history');
-      renderHistory();
-    }
-
-    function renderDonut(cats, totalExpense) {
-      const box = document.getElementById('chart-area');
-      if (!cats || !cats.length || totalExpense <= 0) {
-        box.innerHTML = '<div style="width:100%;text-align:center;color:var(--muted);padding:16px 0;">Bu davrda xarajatlar yo‘q</div>';
-        return;
-      }
-      const r = 48, c = 2 * Math.PI * r;
-      let offset = 0;
-      const segs = cats.slice(0, 6).map((cat, idx) => {
-        const len = Math.max(2, (cat.amount_uzs / totalExpense) * c);
-        const col = COLORS[idx % COLORS.length];
-        const svg = `<circle cx="64" cy="64" r="${r}" fill="none" stroke="${col}" stroke-width="17" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 64 64)"></circle>`;
-        offset += len;
-        return { svg, cat, col };
-      });
-      const legendHtml = segs.map(s => `
-        <div class="leg-row" onclick="focusCategory('${escapeHtml(s.cat.key)}')">
-          <div class="leg-left">
-            <span class="leg-dot" style="background:${s.col};"></span>
-            <span class="leg-name">${escapeHtml(s.cat.icon)} ${escapeHtml(s.cat.label)}</span>
-          </div>
-          <div class="leg-right">
-            <span class="leg-val">${escapeHtml(fmtShort(s.cat.amount_uzs))}</span>
-            <span class="leg-pct">${s.cat.percent}%</span>
-          </div>
-        </div>
-      `).join('');
-
-      box.innerHTML = `
-        <div class="donut-box">
-          <svg width="128" height="128" viewBox="0 0 128 128">
-            <circle cx="64" cy="64" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="17"></circle>
-            ${segs.map(s => s.svg).join('')}
-          </svg>
-          <div class="donut-center">
-            <span>Jami xarajat</span>
-            <b>${escapeHtml(fmtShort(totalExpense))}</b>
-          </div>
-        </div>
-        <div class="legend">${legendHtml}</div>
-      `;
-    }
-
-    function renderCategoryBreakdown(cats) {
-      const box = document.getElementById('cat-breakdown-list');
-      const expBtn = document.getElementById('expand-all-btn');
-      if (!cats || !cats.length) {
-        expBtn.classList.add('hidden');
-        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:16px;">Bu davrda hali xarajat kiritilmagan</div>';
-        return;
-      }
-      if (!state.didInitialExpand) {
-        state.expandedCats.add(cats[0].key);
-        state.didInitialExpand = true;
-      }
-      expBtn.classList.remove('hidden');
-      expBtn.innerText = state.expandedCats.size >= cats.length ? "Yig'ish" : 'Hammasini yoyish';
-
-      box.innerHTML = cats.map((cat, idx) => {
-        const col = COLORS[idx % COLORS.length];
-        const isOpen = state.expandedCats.has(cat.key);
-        const items = cat.items || [];
-        const cnt = Number(cat.count || items.length || 0);
-        const previewNames = items
-          .map(it => (it.description || '').trim())
-          .filter(Boolean)
-          .filter((v, i, a) => a.indexOf(v) === i)
-          .slice(0, 3)
-          .join(', ');
-
-        const itemsHtml = isOpen ? `
-          <div class="cat-items">
-            ${items.length ? items.map(it => {
-              const where = (it.description || '').trim() || cat.label;
-              const srcPill = it.payment_source ? `<span class="pill src">${it.payment_source.toLowerCase().includes('karta') ? '💳' : '💵'} ${escapeHtml(it.payment_source)}</span>` : '';
-              const orig = fmtOrigTag(it.amount_original, it.currency);
-              const origPill = orig ? `<span class="pill orig">${escapeHtml(orig)}</span>` : '';
-              const dtStr = `${fmtShortDate(it.tx_date)}${it.time_str ? ' · ' + it.time_str : ''}`;
-              return `
-                <div class="cat-sub-item">
-                  <div style="min-width:0;flex:1;">
-                    <div class="sub-where">${escapeHtml(where)}</div>
-                    <div class="sub-meta">
-                      <span>🕒 ${escapeHtml(dtStr)}</span>
-                      ${srcPill}${origPill}
-                    </div>
-                  </div>
-                  <div class="sub-amt-col">
-                    <span class="amt-out">-${escapeHtml(fmtMoney(it.amount_uzs))}</span>
-                    <button class="mini-btn" onclick="openEditModal(${Number(it.id)})" title="Tahrirlash">✏️</button>
-                  </div>
-                </div>
-              `;
-            }).join('') : '<div style="font-size:12px;color:var(--muted);padding:6px 0;">Tafsilotlar yo‘q</div>'}
-          </div>
-        ` : '';
-
-        return `
-          <div id="cat-card-${escapeHtml(cat.key)}" class="cat-card">
-            <div class="cat-head" onclick="toggleCatAccordion('${escapeHtml(cat.key)}')">
-              <div class="cat-top">
-                <div class="cat-left">
-                  <div class="cat-ic" style="background:${col}22;">${escapeHtml(cat.icon)}</div>
-                  <div style="min-width:0;">
-                    <div class="cat-name-row">
-                      <span class="cat-title">${escapeHtml(cat.label)}</span>
-                      <span class="cat-cnt">${cnt} ta</span>
-                    </div>
-                    <div class="cat-preview">${escapeHtml(previewNames || "Batafsil ko'rish uchun bosing")}</div>
-                  </div>
-                </div>
-                <div class="cat-right">
-                  <div class="cat-amt">${escapeHtml(fmtMoney(cat.amount_uzs))}</div>
-                  <div class="cat-pct-row">
-                    <span>${cat.percent}%</span>
-                    <span>${isOpen ? '▴' : '▾'}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="cat-bar-track">
-                <div class="cat-bar-fill" style="width:${Math.max(3, Math.min(100, cat.percent))}%;background:${col};"></div>
-              </div>
-            </div>
-            ${itemsHtml}
-          </div>
-        `;
-      }).join('');
     }
 
     function renderAll() {
       const d = state.data;
       if (!d) return;
-      state.displayCurrency = d.display_currency || 'UZS';
-      state.usdRate = Number(d.usd_rate || 12085);
+      document.getElementById('brand-name').innerText = d.brand_name || 'Hisobchi AI';
+      document.getElementById('hdr-rate').innerText = `1$ = ${Math.round(Number(d.usd_rate || 12186)).toLocaleString('uz-UZ')} so'm`;
+      document.getElementById('cur-btn').innerText = d.display_currency === 'USD' ? '$ USD' : 'UZS';
+      document.getElementById('set-cur-btn').innerText = d.display_currency === 'USD' ? '$ USD' : 'UZS';
+      document.getElementById('sw-daily').classList.toggle('on', Boolean(d.daily_report_enabled));
+      document.getElementById('sw-weekly').classList.toggle('on', Boolean(d.weekly_ai_enabled));
 
-      const pName = state.period === 'day' ? 'Bugun' : (state.period === 'week' ? '7 kun' : 'Bu oy');
-      document.getElementById('hdr-brand').innerText = d.brand_name || 'Hisobchi AI';
-      document.getElementById('cur-btn').innerText = state.displayCurrency === 'USD' ? '🇺🇸 USD' : '🇺🇿 UZS';
-      document.getElementById('rate-tag').innerText = `1$ = ${Math.round(state.usdRate).toLocaleString('uz-UZ')}`;
-
-      document.getElementById('bal-main').innerText = fmtMoney(d.balance.balance_uzs);
-      document.getElementById('rep-in-lbl').innerText = `📥 Daromad (${pName})`;
-      document.getElementById('rep-out-lbl').innerText = `📤 Xarajat (${pName})`;
-      document.getElementById('rep-in').innerText = '+' + fmtMoney(d.report.income_uzs);
-      document.getElementById('rep-out').innerText = '-' + fmtMoney(d.report.expense_uzs);
-      document.getElementById('rep-period-lbl').innerText = d.report.title || pName;
-
-      renderDonut(d.report.categories, d.report.expense_uzs);
-      renderCategoryBreakdown(d.report.categories);
-
-      const srcEntries = Object.entries(d.report.sources || {});
-      const srcCard = document.getElementById('sources-card');
-      if (srcEntries.length > 0) {
-        srcCard.classList.remove('hidden');
-        document.getElementById('sources-list').innerHTML = srcEntries.map(([k, v]) => `
-          <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;">
-            <span>${k.toLowerCase().includes('karta') ? '💳' : '💵'} ${escapeHtml(k)}</span>
-            <b>${escapeHtml(fmtMoney(v))}</b>
-          </div>
-        `).join('');
+      const st = d.streak || {};
+      const sp = document.getElementById('streak-pill');
+      if (Number(st.streak_days || 0) >= 1) {
+        sp.innerText = `🔥 ${st.streak_days}`;
+        sp.classList.remove('hidden');
       } else {
-        srcCard.classList.add('hidden');
+        sp.classList.add('hidden');
       }
 
-      document.getElementById('debt-given-tot').innerText = fmtMoney(d.balance.active_given_uzs);
-      document.getElementById('debt-taken-tot').innerText = fmtMoney(d.balance.active_taken_uzs);
-      document.getElementById('daily-btn').innerText = d.daily_report_enabled ? '🟢 Yoqilgan' : "🔴 O'chirilgan";
-      document.getElementById('access-lbl').innerText = d.access?.label || '🟢 Test';
+      // Hero
+      const balUzs = Number(d.balance?.balance_uzs || 0);
+      const hb = document.getElementById('hero-bal');
+      hb.innerText = fmtMoney(balUzs);
+      hb.classList.toggle('neg', balUzs < 0);
 
+      const perLbl = state.period === 'day' ? 'Bugungi' : (state.period === 'week' ? '7 kunlik' : 'Shu oy');
+      document.getElementById('hero-in-lbl').innerText = `📥 ${perLbl} kirim`;
+      document.getElementById('hero-out-lbl').innerText = `📤 ${perLbl} chiqim`;
+      document.getElementById('hero-in').innerText = '+' + fmtMoney(d.report?.income_uzs || 0);
+      document.getElementById('hero-out').innerText = '-' + fmtMoney(d.report?.expense_uzs || 0);
+
+      const cmp = d.comparison || {};
+      const cb = document.getElementById('cmp-badge');
+      if (cmp.has_prev && cmp.diff_pct !== 0) {
+        const down = cmp.diff_pct < 0;
+        cb.innerText = down ? `↓ ${Math.abs(cmp.diff_pct)}% tejamkor 🔥` : `↑ ${Math.abs(cmp.diff_pct)}% ko'proq`;
+        cb.classList.toggle('up', !down);
+        cb.classList.remove('hidden');
+      } else {
+        cb.classList.add('hidden');
+      }
+
+      renderWallets();
+      renderDonut();
+      renderTrend();
+      renderBudgets();
       renderHistory();
       renderDebts();
       renderGoals();
+      renderRecurring();
+    }
+
+    function renderWallets() {
+      const box = document.getElementById('wallets-strip');
+      const ws = state.data?.wallets || [];
+      let html = '';
+      ws.forEach(w => {
+        html += `
+          <div class="w-card" onclick="openWalletModal(${w.id})">
+            <div class="w-card-top">
+              <span class="w-ic">${esc(w.icon || '💳')}</span>
+              <span class="w-cur">${esc(w.currency)}</span>
+            </div>
+            <div class="w-name">${esc(w.name)}</div>
+            <div class="w-val mono">${esc(fmtWalletNative(w))}</div>
+          </div>`;
+      });
+      html += `<button class="w-add" onclick="openWalletModal(0)"><span style="font-size:20px;">＋</span><span>Hamyon</span></button>`;
+      box.innerHTML = html;
+    }
+
+    function renderDonut() {
+      const box = document.getElementById('donut-area');
+      const cats = state.data?.report?.categories || [];
+      const totalExp = Number(state.data?.report?.expense_uzs || 0);
+      if (!cats.length || totalExp <= 0) {
+        box.innerHTML = '<div class="empty">Bu davrda hali xarajat yo\'q.<br/>Pastdagi <b>+</b> tugmasini bosing yoki botga golos yuboring!</div>';
+        return;
+      }
+      const R = 56, C = 2 * Math.PI * R;
+      let offset = 0, arcs = '';
+      cats.forEach((c, idx) => {
+        const frac = Math.max(0.005, Number(c.amount_uzs) / totalExp);
+        const len = frac * C;
+        const col = PALETTE[idx % PALETTE.length];
+        const sw = state.hlCat === c.key ? 20 : 16;
+        arcs += `<circle cx="75" cy="75" r="${R}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" style="cursor:pointer;transition:stroke-width .15s;" onclick="toggleHlCat('${esc(c.key)}')" />`;
+        offset += len;
+      });
+      const activeC = cats.find(x => x.key === state.hlCat);
+      const centerLbl = activeC ? `${activeC.icon} ${activeC.label}` : 'Jami chiqim';
+      const centerVal = fmtMoney(activeC ? activeC.amount_uzs : totalExp);
+
+      let legHtml = '';
+      cats.slice(0, 6).forEach((c, idx) => {
+        const col = PALETTE[idx % PALETTE.length];
+        legHtml += `
+          <div class="leg-row ${state.hlCat === c.key ? 'hl' : ''}" onclick="toggleHlCat('${esc(c.key)}')">
+            <div class="leg-l">
+              <span class="leg-dot" style="background:${col};"></span>
+              <span class="leg-name">${esc(c.icon)} ${esc(c.label)}</span>
+            </div>
+            <div class="leg-r">
+              <div class="leg-pct mono">${c.percent}%</div>
+              <div class="leg-amt mono">${esc(fmtMoney(c.amount_uzs))}</div>
+            </div>
+          </div>`;
+      });
+
+      box.innerHTML = `
+        <div class="donut-wrap">
+          <div class="donut-box">
+            <svg width="150" height="150" viewBox="0 0 150 150" style="transform:rotate(-90deg);">
+              <circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="16" />
+              ${arcs}
+            </svg>
+            <div class="donut-center">
+              <div class="donut-c-lbl">${esc(centerLbl)}</div>
+              <div class="donut-c-val mono">${esc(centerVal)}</div>
+            </div>
+          </div>
+          <div class="legend-list">${legHtml}</div>
+        </div>`;
+    }
+    function toggleHlCat(key) {
+      haptic('light');
+      state.hlCat = state.hlCat === key ? null : key;
+      renderDonut();
+    }
+
+    function renderTrend() {
+      const box = document.getElementById('trend-bars');
+      const arr = state.data?.trend || [];
+      if (!arr.length) { box.innerHTML = ''; return; }
+      const maxV = Math.max(1, ...arr.map(x => Math.max(x.income_uzs, x.expense_uzs)));
+      box.innerHTML = arr.map((d, i) => {
+        const ih = Math.round((d.income_uzs / maxV) * 68);
+        const eh = Math.round((d.expense_uzs / maxV) * 68);
+        const showLbl = (i % 3 === 0 || i === arr.length - 1) ? d.label.slice(0, 2) : '';
+        return `
+          <div class="t-col" onclick="showToast('${esc(d.label)}: +${esc(fmtMoney(d.income_uzs))} / -${esc(fmtMoney(d.expense_uzs))}')">
+            <div class="t-pair">
+              <div class="t-bar in" style="height:${Math.max(2, ih)}px;"></div>
+              <div class="t-bar out" style="height:${Math.max(2, eh)}px;"></div>
+            </div>
+            <span class="t-lbl">${showLbl}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderBudgets() {
+      const box = document.getElementById('budgets-list');
+      const list = state.data?.budgets || [];
+      if (!list.length) {
+        box.innerHTML = '<div class="empty" style="padding:10px 0;">Oylik limit qo\'ying — 80% ga yetganda bot o\'zi ogohlantiradi!</div>';
+        return;
+      }
+      box.innerHTML = list.map(b => {
+        const w = Math.min(100, Math.max(2, b.percent));
+        const stCol = b.status === 'over' ? 'var(--red)' : (b.status === 'warn' ? 'var(--amber)' : 'var(--green)');
+        return `
+          <div class="bud-item">
+            <div class="bud-top">
+              <span class="bud-name">${esc(b.icon)} ${esc(b.label)}</span>
+              <span style="display:flex;align-items:center;gap:8px;">
+                <b class="mono" style="color:${stCol};">${b.percent}%</b>
+                <button style="border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;" onclick="deleteBudgetAction('${esc(b.category)}')">✕</button>
+              </span>
+            </div>
+            <div class="bud-track"><div class="bud-fill ${esc(b.status)}" style="width:${w}%;"></div></div>
+            <div class="bud-sub mono">
+              <span>Sarflandi: ${esc(fmtMoney(b.spent_uzs))}</span>
+              <span>Limit: ${esc(fmtMoney(b.limit_uzs))}</span>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function renderHistory() {
-      const box = document.getElementById('tx-list');
-      const catRow = document.getElementById('cat-filter-row');
-      const allTxs = state.data?.transactions || [];
-      const byType = allTxs.filter(t => state.txFilter === 'ALL' || t.tx_type === state.txFilter);
-
-      // Build dynamic category filter chips for existing transactions
-      const catMap = new Map();
-      byType.forEach(t => {
-        if (!catMap.has(t.category)) catMap.set(t.category, { icon: t.cat_icon || '📦', label: t.cat_label || t.category });
+      const box = document.getElementById('history-list');
+      const all = state.data?.transactions || [];
+      const q = (document.getElementById('tx-search')?.value || '').trim().toLowerCase();
+      const filtered = all.filter(t => {
+        if (state.txFilter !== 'ALL' && t.tx_type !== state.txFilter) return false;
+        if (q) {
+          const hay = `${t.description || ''} ${t.cat_label || ''} ${t.wallet_name || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
-      if (catMap.size > 1) {
-        catRow.classList.remove('hidden');
-        let chipsHtml = `<button class="chip ${state.catFilter === 'ALL' ? 'active' : ''}" onclick="setCatFilter('ALL')">Barcha kategoriyalar</button>`;
-        catMap.forEach((meta, key) => {
-          chipsHtml += `<button class="chip ${state.catFilter === key ? 'active' : ''}" onclick="setCatFilter('${escapeHtml(key)}')">${escapeHtml(meta.icon)} ${escapeHtml(meta.label)}</button>`;
-        });
-        catRow.innerHTML = chipsHtml;
-      } else {
-        catRow.classList.add('hidden');
-        state.catFilter = 'ALL';
-      }
-
-      const list = byType.filter(t => state.catFilter === 'ALL' || t.category === state.catFilter);
-      if (!list.length) {
-        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">Yozuvlar topilmadi</div>';
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card empty">Mos yozuvlar topilmadi</div>';
         return;
       }
-
-      // Group transactions by tx_date
-      const groups = new Map();
-      list.forEach(t => {
-        const dKey = t.tx_date || 'Sana nomaʼlum';
-        if (!groups.has(dKey)) groups.set(dKey, []);
-        groups.get(dKey).push(t);
+      const todayS = state.data?.today || '';
+      const groups = {};
+      filtered.forEach(t => {
+        const k = t.tx_date || 'Sanasiz';
+        if (!groups[k]) groups[k] = [];
+        groups[k].push(t);
       });
-
-      let htmlOut = '';
-      groups.forEach((items, dKey) => {
-        const dayExp = items.filter(x => x.tx_type === 'EXPENSE').reduce((s, x) => s + Number(x.amount_uzs || 0), 0);
-        const daySumTxt = dayExp > 0 ? `Xarajat: -${fmtShort(dayExp)}` : `${items.length} ta yozuv`;
-        htmlOut += `
-          <div class="date-hdr">
-            <span>📅 ${escapeHtml(fmtDateLabel(dKey))}</span>
-            <span>${escapeHtml(daySumTxt)}</span>
-          </div>
-        `;
-        htmlOut += items.map(t => {
-          const isIn = t.tx_type === 'INCOME';
-          const where = (t.description || '').trim() || t.cat_label || 'Yozuv';
-          const srcPill = t.payment_source ? `<span class="pill src">${t.payment_source.toLowerCase().includes('karta') ? '💳' : '💵'} ${escapeHtml(t.payment_source)}</span>` : '';
-          const orig = fmtOrigTag(t.amount_original, t.currency);
-          const timeHtml = t.time_str ? `<span class="item-time">🕒 ${escapeHtml(t.time_str)}</span>` : '';
-          return `
-            <div class="item-row">
-              <div class="item-left">
-                <div class="item-ic">${escapeHtml(t.cat_icon || '📦')}</div>
-                <div style="min-width:0;flex:1;">
-                  <div class="item-title">${escapeHtml(where)}</div>
-                  <div class="item-pills">
-                    <span class="pill">${escapeHtml(t.cat_icon || '')} ${escapeHtml(t.cat_label || '')}</span>
-                    ${srcPill}
-                    ${timeHtml}
-                  </div>
+      let html = '';
+      Object.keys(groups).sort().reverse().forEach(dt => {
+        const lbl = dt === todayS ? 'Bugun' : dt;
+        html += `<div class="date-hdr">${esc(lbl)}</div>`;
+        groups[dt].forEach(t => {
+          const cls = t.tx_type === 'INCOME' ? 'in' : (t.tx_type === 'TRANSFER' ? 'tr' : 'out');
+          const sign = t.tx_type === 'INCOME' ? '+' : (t.tx_type === 'TRANSFER' ? '⇄ ' : '-');
+          const sub = t.tx_type === 'TRANSFER'
+            ? `${t.wallet_name || 'Hamyon'} → ${t.to_wallet_name || 'Hamyon'} · ${t.time_str || ''}`
+            : `${t.cat_label || ''}${t.wallet_name ? ' · ' + t.wallet_name : ''} · ${t.time_str || ''}`;
+          html += `
+            <div class="tx-row" onclick="openEditTxModal(${t.id})">
+              <div class="tx-left">
+                <div class="tx-ic">${esc(t.cat_icon || '📦')}</div>
+                <div style="min-width:0;">
+                  <div class="tx-title">${esc(t.description || t.cat_label || 'Amal')}</div>
+                  <div class="tx-meta">${esc(sub)}</div>
                 </div>
               </div>
-              <div class="item-right">
-                <div class="${isIn ? 'amt-in' : 'amt-out'}">${isIn ? '+' : '-'}${escapeHtml(fmtMoney(t.amount_uzs))}</div>
-                ${orig ? `<div class="amt-orig">${escapeHtml(orig)}</div>` : ''}
-                <div class="mini-acts">
-                  <button class="mini-btn" onclick="openEditModal(${Number(t.id)})">✏️</button>
-                  <button class="mini-btn del" onclick="deleteTx(${Number(t.id)})">🗑</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
+              <div class="tx-amt ${cls} mono">${sign}${esc(fmtMoney(t.amount_uzs))}</div>
+            </div>`;
+        });
       });
-
-      box.innerHTML = htmlOut;
+      box.innerHTML = html;
     }
 
     function renderDebts() {
+      const d = state.data;
+      document.getElementById('d-given-tot').innerText = fmtMoney(d?.balance?.active_given_uzs || 0);
+      document.getElementById('d-taken-tot').innerText = fmtMoney(d?.balance?.active_taken_uzs || 0);
+      const list = d?.debts || [];
       const box = document.getElementById('debts-list');
-      const list = state.data?.debts || [];
       if (!list.length) {
-        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">Faol qarzlar yo‘q</div>';
+        box.innerHTML = '<div class="card empty">Faol qarzlar yo\'q. Yuqoridagi tugma yoki golos orqali qarz qo\'shishingiz mumkin.</div>';
         return;
       }
-      box.innerHTML = list.map(d => {
-        const isGiven = d.debt_type === 'GIVEN';
-        const due = d.due_date ? `<span class="pill">📅 ${escapeHtml(d.due_date)}</span>` : '';
-        const orig = fmtOrigTag(d.remaining_original, d.currency);
+      box.innerHTML = list.map(item => {
+        const isGiven = item.debt_type === 'GIVEN';
+        const tag = isGiven ? '<span class="badge green">📤 Menga qarzdor</span>' : '<span class="badge red">📥 Men qarzdorman</span>';
+        const dueBadge = item.is_overdue
+          ? `<span class="badge red">🔴 Muddati o'tgan (${esc(item.due_date)})</span>`
+          : (item.due_date ? `<span class="badge amber">📅 ${esc(item.due_date)}</span>` : '');
+        const amtStr = fmtMoney(item.remaining_uzs);
+        const shareBtn = isGiven
+          ? `<button class="sm-btn pri" onclick="shareDebtReminder(${item.id})">📤 Eslatma</button>` : '';
         return `
-          <div class="item-row">
-            <div class="item-left">
-              <div class="item-ic">${isGiven ? '📤' : '📥'}</div>
-              <div style="min-width:0;flex:1;">
-                <div class="item-title">${escapeHtml(d.person_name)}</div>
-                <div class="item-pills">
-                  <span class="pill">${isGiven ? 'Bergan qarzim' : 'Olgan qarzim'}</span>
-                  ${due}
-                </div>
+          <div class="item-card ${item.is_overdue ? 'overdue' : ''}">
+            <div class="item-top">
+              <div>
+                <div style="font-size:15px;font-weight:800;">👤 ${esc(item.person_name)}</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">${tag}${dueBadge}</div>
+                ${item.note ? `<div style="font-size:12px;color:var(--muted);margin-top:5px;">${esc(item.note)}</div>` : ''}
               </div>
+              <div class="mono" style="font-size:15px;font-weight:900;color:${isGiven ? 'var(--green)' : 'var(--red)'};">${esc(amtStr)}</div>
             </div>
-            <div class="item-right">
-              <div class="${isGiven ? 'amt-in' : 'amt-out'}">${escapeHtml(fmtMoney(d.remaining_uzs))}</div>
-              ${orig ? `<div class="amt-orig">${escapeHtml(orig)}</div>` : ''}
-              <div class="mini-acts">
-                <button class="mini-btn ok" onclick="closeDebt(${Number(d.id)})">✅ Yopildi</button>
-                <button class="mini-btn del" onclick="deleteDebt(${Number(d.id)})">🗑</button>
-              </div>
+            <div class="item-actions">
+              <button class="sm-btn" onclick="openRepayModal(${item.id})">💰 Qisman</button>
+              <button class="sm-btn ok" onclick="closeDebtAction(${item.id})">✅ Yopildi</button>
+              ${shareBtn}
+              <button class="sm-btn del" onclick="deleteDebtAction(${item.id})">🗑</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -932,136 +1283,448 @@
       const box = document.getElementById('goals-list');
       const list = state.data?.goals || [];
       if (!list.length) {
-        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">Hali kopilka maqsadi yo‘q. Botda golos yoki matn bilan yarating!</div>';
+        box.innerHTML = '<div class="empty" style="padding:10px 0;">Hali jamg\'arma maqsadi yo\'q. "+ Maqsad" tugmasini bosing!</div>';
         return;
       }
       box.innerHTML = list.map(g => {
-        const pct = Math.min(100, Math.round((Number(g.saved_uzs) / Math.max(1, Number(g.target_uzs))) * 100));
+        const pct = Math.min(100, Math.round((Number(g.saved_uzs || 0) / Math.max(1, Number(g.target_uzs || 1))) * 100));
+        const done = g.status === 'COMPLETED';
         return `
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <b>🎯 ${escapeHtml(g.title)}</b>
-              <span style="font-weight:800;color:var(--green);">${pct}%</span>
+          <div class="bud-item" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+            <div class="bud-top">
+              <span class="bud-name">🎯 ${esc(g.title)}</span>
+              <span class="badge ${done ? 'green' : 'blue'} mono">${done ? '🎉 Bajarildi' : pct + '%'}</span>
             </div>
-            <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
-              <span>${escapeHtml(fmtMoney(g.saved_uzs))}</span>
-              <span>Maqsad: ${escapeHtml(fmtMoney(g.target_uzs))}</span>
+            <div class="bud-track"><div class="bud-fill ok" style="width:${Math.max(2, pct)}%;"></div></div>
+            <div class="bud-sub mono">
+              <span>${esc(fmtMoney(g.saved_uzs))}</span>
+              <span>Maqsad: ${esc(fmtMoney(g.target_uzs))}</span>
             </div>
-          </div>
-        `;
+            <div class="item-actions" style="margin-top:8px;">
+              ${done ? '' : `<button class="sm-btn ok" onclick="openGoalDepositModal(${g.id})">➕ Pul qo'shish</button>`}
+              <button class="sm-btn del" onclick="deleteGoalAction(${g.id})">🗑</button>
+            </div>
+          </div>`;
       }).join('');
     }
 
-    function openEditModal(txId) {
-      let tx = (state.data?.transactions || []).find(x => Number(x.id) === Number(txId));
-      if (!tx) {
-        for (const c of (state.data?.report?.categories || [])) {
-          const found = (c.items || []).find(x => Number(x.id) === Number(txId));
-          if (found) { tx = Object.assign({}, found, { tx_type: 'EXPENSE', category: c.key }); break; }
-        }
+    function renderRecurring() {
+      const box = document.getElementById('recurring-list');
+      const list = state.data?.recurring || [];
+      if (!list.length) {
+        box.innerHTML = '<div class="empty" style="padding:10px 0;">Ijara, internet yoki kredit kabi oylik to\'lovlarni qo\'shing — o\'z vaqtida eslatamiz!</div>';
+        return;
       }
-      if (!tx) return;
-      state.editingTx = tx;
-      document.getElementById('edit-cur-lbl').innerText = tx.currency || 'UZS';
-      document.getElementById('edit-amt').value = tx.amount_original;
-      document.getElementById('edit-desc').value = tx.description || '';
-      const cats = tx.tx_type === 'INCOME' ? (state.data?.income_categories || []) : (state.data?.expense_categories || []);
-      const sel = document.getElementById('edit-cat');
-      sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.key)}" ${c.key === tx.category ? 'selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.label)}</option>`).join('');
-      document.getElementById('edit-modal').classList.remove('hidden');
+      box.innerHTML = list.map(r => `
+        <div class="item-card" style="padding:11px;margin-bottom:8px;">
+          <div class="item-top">
+            <div>
+              <div style="font-weight:800;font-size:13.5px;">${esc(r.cat_icon || '🔁')} ${esc(r.title)}</div>
+              <div style="margin-top:4px;">
+                <span class="badge ${r.paid_this_month ? 'green' : 'amber'}">${r.paid_this_month ? '✅ Bu oy to\'langan' : `📅 Har oy ${r.day_of_month}-kuni`}</span>
+              </div>
+            </div>
+            <div class="mono" style="font-weight:900;font-size:14px;">${esc(fmtMoney(r.amount_uzs))}</div>
+          </div>
+          <div class="item-actions" style="margin-top:8px;">
+            ${r.paid_this_month ? '' : `<button class="sm-btn ok" onclick="payRecurringAction(${r.id})">✅ To'ladim</button>`}
+            <button class="sm-btn del" onclick="deleteRecurringAction(${r.id})">🗑</button>
+          </div>
+        </div>`).join('');
     }
-    function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); state.editingTx = null; }
 
-    async function saveTxEdit() {
-      if (!state.editingTx) return;
-      const amt = parseFloat(document.getElementById('edit-amt').value);
-      const desc = document.getElementById('edit-desc').value.trim();
-      const cat = document.getElementById('edit-cat').value;
-      if (isNaN(amt) || amt <= 0) { showToast("To'g'ri summa kiriting"); return; }
-      const api = await ensureApiUrl();
-      if (!api) return;
-      const r = await apiFetch(`${api}/api/edit_tx`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tx_id: state.editingTx.id, amount: amt, currency: state.editingTx.currency, description: desc, category: cat }),
+    /* ==================== NAVIGATION & FILTERS ==================== */
+    function switchTab(t) {
+      haptic('light');
+      state.tab = t;
+      ['dashboard', 'history', 'debts', 'plan'].forEach(k => {
+        document.getElementById(`view-${k}`).classList.toggle('hidden', k !== t);
+        document.getElementById(`nav-${k}`).classList.toggle('active', k === t);
       });
-      const d = await r.json();
-      if (d.success) { closeEditModal(); showToast('Yangilandi ✅'); loadDashboard(false); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    async function deleteTx(id) {
-      const api = await ensureApiUrl();
-      if (!api) return;
-      const r = await apiFetch(`${api}/api/delete_tx`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tx_id: id }),
-      });
-      if ((await r.json()).success) { showToast("O'chirildi 🗑"); loadDashboard(false); }
-    }
-
-    async function closeDebt(id) {
-      const api = await ensureApiUrl();
-      if (!api) return;
-      const r = await apiFetch(`${api}/api/close_debt`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ debt_id: id }),
-      });
-      if ((await r.json()).success) { showToast('Qarz yopildi ✅'); loadDashboard(false); }
-    }
-
-    async function deleteDebt(id) {
-      const api = await ensureApiUrl();
-      if (!api) return;
-      const r = await apiFetch(`${api}/api/delete_debt`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ debt_id: id }),
-      });
-      if ((await r.json()).success) { showToast("Qarz o'chirildi 🗑"); loadDashboard(false); }
-    }
-
-    async function toggleCurrency() {
-      const api = await ensureApiUrl();
-      if (!api) return;
-      const r = await apiFetch(`${api}/api/toggle_currency`, { method: 'POST' });
-      const d = await r.json();
-      if (d.success) { showToast(`Valyuta: ${d.display_currency}`); loadDashboard(false); }
-    }
-
-    async function toggleDaily() {
-      const api = await ensureApiUrl();
-      if (!api) return;
-      const r = await apiFetch(`${api}/api/toggle_daily`, { method: 'POST' });
-      const d = await r.json();
-      if (d.success) { showToast(d.daily_report_enabled ? 'Kechki hisobot yoqildi 🌙' : "Kechki hisobot o'chirildi"); loadDashboard(false); }
-    }
-
-    async function loadDashboard(manual = false) {
-      const api = await ensureApiUrl();
-      if (!api) return;
-      try {
-        const r = await apiFetch(`${api}/api/dashboard?period=${state.period}&_t=${Date.now()}`, { cache: 'no-store' });
-        const d = await r.json();
-        if (d && d.success) {
-          state.data = d;
-          renderAll();
-          if (manual) showToast('Yangilandi 🔄');
-        }
-      } catch (e) {
-        state.apiUrl = '';
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      const saved = localStorage.getItem('hisobchi_theme');
-      applyTheme(saved ? saved === 'dark' : (tg ? tg.colorScheme !== 'light' : true));
-      if (tg) { tg.ready(); tg.expand(); }
-      if (urlParams.get('api')) {
-        const safeApi = sanitizeApiUrl(urlParams.get('api'));
-        if (safeApi) {
-          state.apiUrl = safeApi;
-          localStorage.setItem('hisobchi_api_url', state.apiUrl);
-        }
-      }
-      await ensureApiUrl();
+    function setPeriod(p) {
+      haptic('light');
+      state.period = p;
+      state.hlCat = null;
+      ['day', 'week', 'month'].forEach(k => document.getElementById(`per-${k}`).classList.toggle('active', k === p));
       loadDashboard(false);
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadDashboard(false); });
+    }
+    function setTxFilter(f, btn) {
+      haptic('light');
+      state.txFilter = f;
+      document.querySelectorAll('#view-history .chip').forEach(c => c.classList.toggle('active', c === btn));
+      renderHistory();
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    /* ==================== QUICK ADD (+ MODAL) ==================== */
+    function openQuickAdd(type = 'EXPENSE') {
+      haptic('medium');
+      const ws = state.data?.wallets || [];
+      state.addCur = state.data?.display_currency || 'UZS';
+      state.addWalletId = ws[0] ? ws[0].id : 0;
+      state.addToWalletId = ws[1] ? ws[1].id : (ws[0] ? ws[0].id : 0);
+      document.getElementById('add-amount').value = '';
+      document.getElementById('add-desc').value = '';
+      document.getElementById('add-cur-btn').innerText = state.addCur;
+      setAddType(type);
+      document.getElementById('modal-add').classList.remove('hidden');
+      setTimeout(() => document.getElementById('add-amount').focus(), 140);
+    }
+    function setAddType(t) {
+      state.addType = t;
+      ['EXPENSE', 'INCOME', 'TRANSFER'].forEach(k => document.getElementById(`add-t-${k}`).classList.toggle('active', k === t));
+      const isTr = t === 'TRANSFER';
+      document.getElementById('add-w-lbl').innerText = isTr ? 'Qaysi hamyondan' : 'Hamyon';
+      document.getElementById('add-to-wallet-wrap').classList.toggle('hidden', !isTr);
+      document.getElementById('add-cat-wrap').classList.toggle('hidden', isTr);
+      if (!isTr) {
+        const cats = t === 'INCOME' ? (state.data?.income_categories || []) : (state.data?.expense_categories || []);
+        if (cats.length && !cats.some(c => c.key === state.addCat)) state.addCat = cats[0].key;
+      }
+      renderAddSelectors();
+    }
+    function toggleAddCur() {
+      haptic('light');
+      state.addCur = state.addCur === 'UZS' ? 'USD' : 'UZS';
+      document.getElementById('add-cur-btn').innerText = state.addCur;
+    }
+    function bumpAddAmt(delta) {
+      haptic('light');
+      const el = document.getElementById('add-amount');
+      const cur = Number(el.value || 0);
+      const step = state.addCur === 'USD' ? Math.round(delta / 1000) : delta;
+      el.value = String(cur + step);
+    }
+    function renderAddSelectors() {
+      const ws = state.data?.wallets || [];
+      document.getElementById('add-wallets').innerHTML = ws.map(w =>
+        `<button class="chip ${w.id === state.addWalletId ? 'active' : ''}" onclick="state.addWalletId=${w.id};renderAddSelectors()">${esc(w.icon)} ${esc(w.name)}</button>`
+      ).join('');
+      document.getElementById('add-to-wallets').innerHTML = ws.map(w =>
+        `<button class="chip ${w.id === state.addToWalletId ? 'active' : ''}" onclick="state.addToWalletId=${w.id};renderAddSelectors()">${esc(w.icon)} ${esc(w.name)}</button>`
+      ).join('');
+      const cats = state.addType === 'INCOME' ? (state.data?.income_categories || []) : (state.data?.expense_categories || []);
+      document.getElementById('add-cats').innerHTML = cats.map(c => `
+        <button class="cat-cell ${c.key === state.addCat ? 'active' : ''}" onclick="state.addCat='${esc(c.key)}';renderAddSelectors()">
+          <span class="cat-cell-ic">${esc(c.icon)}</span>
+          <span class="cat-cell-lbl">${esc(c.label)}</span>
+        </button>`).join('');
+    }
+    async function submitQuickAdd() {
+      const amt = Number(document.getElementById('add-amount').value || 0);
+      if (!amt || amt <= 0) { showToast('Summani kiriting!'); return; }
+      const desc = document.getElementById('add-desc').value.trim();
+      const btn = document.getElementById('add-submit-btn');
+      btn.disabled = true; btn.innerText = 'Saqlanmoqda...';
+      try {
+        const res = await apiCall('/api/add_tx', 'POST', {
+          tx_type: state.addType,
+          amount: amt,
+          currency: state.addCur,
+          wallet_id: state.addWalletId,
+          to_wallet_id: state.addToWalletId,
+          category: state.addCat,
+          description: desc,
+        });
+        haptic('success');
+        closeModal('modal-add');
+        if (res.budget_alert) {
+          const b = res.budget_alert;
+          showToast(b.status === 'over' ? `🔴 ${b.label} limiti oshdi (${b.percent}%)!` : `🟡 ${b.label} limiti ${b.percent}% ga yetdi`);
+        } else {
+          showToast('Saqlandi ✅');
+        }
+        await loadDashboard(false);
+      } catch (e) {
+        haptic('error');
+        showToast(e.message || 'Xatolik');
+      } finally {
+        btn.disabled = false; btn.innerText = '✅ Saqlash';
+      }
+    }
+
+    /* ==================== EDIT / DELETE TX ==================== */
+    function openEditTxModal(txId) {
+      const tx = (state.data?.transactions || []).find(x => x.id === txId);
+      if (!tx) return;
+      haptic('light');
+      document.getElementById('etx-id').value = String(tx.id);
+      document.getElementById('etx-amt').value = String(tx.amount_original);
+      document.getElementById('etx-cur').value = tx.currency || 'UZS';
+      document.getElementById('etx-desc').value = tx.description || '';
+      const cats = tx.tx_type === 'INCOME' ? (state.data?.income_categories || []) : (state.data?.expense_categories || []);
+      document.getElementById('etx-cat').innerHTML = cats.map(c => `<option value="${esc(c.key)}" ${c.key === tx.category ? 'selected' : ''}>${esc(c.icon)} ${esc(c.label)}</option>`).join('');
+      const ws = state.data?.wallets || [];
+      document.getElementById('etx-wallet').innerHTML = ws.map(w => `<option value="${w.id}" ${w.id === tx.wallet_id ? 'selected' : ''}>${esc(w.icon)} ${esc(w.name)}</option>`).join('');
+      document.getElementById('modal-edit-tx').classList.remove('hidden');
+    }
+    async function saveEditTx() {
+      try {
+        await apiCall('/api/edit_tx', 'POST', {
+          tx_id: Number(document.getElementById('etx-id').value),
+          amount: Number(document.getElementById('etx-amt').value),
+          currency: document.getElementById('etx-cur').value,
+          category: document.getElementById('etx-cat').value,
+          wallet_id: Number(document.getElementById('etx-wallet').value),
+          description: document.getElementById('etx-desc').value.trim(),
+        });
+        haptic('success'); closeModal('modal-edit-tx'); showToast('Yangilandi ✅'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function deleteEditTx() {
+      try {
+        await apiCall('/api/delete_tx', 'POST', { tx_id: Number(document.getElementById('etx-id').value) });
+        haptic('medium'); closeModal('modal-edit-tx'); showToast('O\'chirildi 🗑'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+
+    /* ==================== WALLETS ==================== */
+    function openWalletModal(wid) {
+      haptic('light');
+      const w = wid ? (state.data?.wallets || []).find(x => x.id === wid) : null;
+      document.getElementById('mw-title').innerText = w ? `👛 ${w.name}` : '➕ Yangi hamyon';
+      document.getElementById('mw-id').value = w ? String(w.id) : '';
+      document.getElementById('mw-name').value = w ? w.name : '';
+      document.getElementById('mw-icon').value = w ? (w.icon || '💳') : '💳';
+      document.getElementById('mw-cur').value = w ? (w.currency || 'UZS') : 'UZS';
+      document.getElementById('mw-init').value = w ? String(w.initial_balance || 0) : '0';
+      document.getElementById('mw-del-btn').classList.toggle('hidden', !w || Boolean(w.is_default));
+      document.getElementById('modal-wallet').classList.remove('hidden');
+    }
+    async function saveWalletAction() {
+      try {
+        await apiCall('/api/wallet_save', 'POST', {
+          wallet_id: document.getElementById('mw-id').value || null,
+          name: document.getElementById('mw-name').value.trim(),
+          icon: document.getElementById('mw-icon').value,
+          currency: document.getElementById('mw-cur').value,
+          initial_balance: Number(document.getElementById('mw-init').value || 0),
+        });
+        haptic('success'); closeModal('modal-wallet'); showToast('Hamyon saqlandi ✅'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function deleteWalletAction() {
+      try {
+        await apiCall('/api/wallet_delete', 'POST', { wallet_id: Number(document.getElementById('mw-id').value) });
+        haptic('medium'); closeModal('modal-wallet'); showToast('Hamyon o\'chirildi'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+
+    /* ==================== BUDGETS ==================== */
+    function openBudgetModal() {
+      haptic('light');
+      const cats = state.data?.expense_categories || [];
+      document.getElementById('mb-cat').innerHTML = cats.map(c => `<option value="${esc(c.key)}">${esc(c.icon)} ${esc(c.label)}</option>`).join('');
+      document.getElementById('mb-amt').value = '';
+      document.getElementById('modal-budget').classList.remove('hidden');
+    }
+    async function saveBudgetAction() {
+      try {
+        await apiCall('/api/budget_save', 'POST', {
+          category: document.getElementById('mb-cat').value,
+          limit_uzs: Number(document.getElementById('mb-amt').value || 0),
+        });
+        haptic('success'); closeModal('modal-budget'); showToast('Limit o\'rnatildi 🎯'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function deleteBudgetAction(cat) {
+      try {
+        await apiCall('/api/budget_delete', 'POST', { category: cat });
+        haptic('light'); showToast('Limit o\'chirildi'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+
+    /* ==================== DEBTS ==================== */
+    function openDebtModal() {
+      haptic('light');
+      setDebtType('GIVEN');
+      document.getElementById('md-person').value = '';
+      document.getElementById('md-amt').value = '';
+      document.getElementById('md-due').value = '';
+      document.getElementById('md-note').value = '';
+      document.getElementById('modal-debt').classList.remove('hidden');
+    }
+    function setDebtType(t) {
+      state.debtType = t;
+      document.getElementById('md-GIVEN').className = t === 'GIVEN' ? 'sm-btn ok' : 'sm-btn';
+      document.getElementById('md-TAKEN').className = t === 'TAKEN' ? 'sm-btn del' : 'sm-btn';
+    }
+    async function saveDebtAction() {
+      try {
+        await apiCall('/api/debt_add', 'POST', {
+          debt_type: state.debtType,
+          person_name: document.getElementById('md-person').value.trim(),
+          amount: Number(document.getElementById('md-amt').value || 0),
+          currency: document.getElementById('md-cur').value,
+          due_date: document.getElementById('md-due').value,
+          note: document.getElementById('md-note').value.trim(),
+        });
+        haptic('success'); closeModal('modal-debt'); showToast('Qarz qo\'shildi 🤝'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    function openRepayModal(did) {
+      const d = (state.data?.debts || []).find(x => x.id === did);
+      if (!d) return;
+      document.getElementById('mr-id').value = String(d.id);
+      document.getElementById('mr-title').innerText = `💰 ${d.person_name} — to'lov`;
+      document.getElementById('mr-amt').value = '';
+      document.getElementById('mr-cur').value = d.currency || 'UZS';
+      document.getElementById('modal-repay').classList.remove('hidden');
+    }
+    async function submitDebtRepay() {
+      try {
+        await apiCall('/api/debt_repay', 'POST', {
+          debt_id: Number(document.getElementById('mr-id').value),
+          amount: Number(document.getElementById('mr-amt').value || 0),
+          currency: document.getElementById('mr-cur').value,
+        });
+        haptic('success'); closeModal('modal-repay'); showToast('To\'lov qayd etildi ✅'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function closeDebtAction(did) {
+      try {
+        await apiCall('/api/close_debt', 'POST', { debt_id: did });
+        haptic('success'); showToast('Qarz to\'liq yopildi ✅'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function deleteDebtAction(did) {
+      try {
+        await apiCall('/api/delete_debt', 'POST', { debt_id: did });
+        haptic('medium'); showToast('Qarz o\'chirildi'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    function shareDebtReminder(did) {
+      const d = (state.data?.debts || []).find(x => x.id === did);
+      if (!d) return;
+      const txt = `Assalomu alaykum, ${d.person_name}! Qarz bo'yicha eslatma: qoldiq summa ${fmtMoney(d.remaining_uzs)}.`;
+      const url = `https://t.me/share/url?url=&text=${encodeURIComponent(txt)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+    }
+
+    /* ==================== GOALS & RECURRING ==================== */
+    function openGoalModal() {
+      document.getElementById('mg-title').value = '';
+      document.getElementById('mg-amt').value = '';
+      document.getElementById('modal-goal').classList.remove('hidden');
+    }
+    async function saveGoalAction() {
+      try {
+        await apiCall('/api/goal_create', 'POST', {
+          title: document.getElementById('mg-title').value.trim(),
+          target_amount: Number(document.getElementById('mg-amt').value || 0),
+          currency: document.getElementById('mg-cur').value,
+        });
+        haptic('success'); closeModal('modal-goal'); showToast('Maqsad yaratildi 🎯'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    function openGoalDepositModal(gid) {
+      const g = (state.data?.goals || []).find(x => x.id === gid);
+      if (!g) return;
+      document.getElementById('mgd-id').value = String(g.id);
+      document.getElementById('mgd-title').innerText = `💰 ${g.title}`;
+      document.getElementById('mgd-amt').value = '';
+      document.getElementById('mgd-cur').value = g.currency || 'UZS';
+      document.getElementById('modal-gdep').classList.remove('hidden');
+    }
+    async function submitGoalDeposit() {
+      try {
+        await apiCall('/api/goal_deposit', 'POST', {
+          goal_id: Number(document.getElementById('mgd-id').value),
+          amount: Number(document.getElementById('mgd-amt').value || 0),
+          currency: document.getElementById('mgd-cur').value,
+        });
+        haptic('success'); closeModal('modal-gdep'); showToast('Kopilkaga qo\'shildi 🏦'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function deleteGoalAction(gid) {
+      try {
+        await apiCall('/api/goal_delete', 'POST', { goal_id: gid });
+        haptic('medium'); showToast('Maqsad o\'chirildi'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+
+    function openRecurringModal() {
+      const cats = state.data?.expense_categories || [];
+      document.getElementById('mrec-cat').innerHTML = cats.map(c => `<option value="${esc(c.key)}">${esc(c.icon)} ${esc(c.label)}</option>`).join('');
+      document.getElementById('mrec-title').value = '';
+      document.getElementById('mrec-amt').value = '';
+      document.getElementById('mrec-day').value = '1';
+      document.getElementById('modal-rec').classList.remove('hidden');
+    }
+    async function saveRecurringAction() {
+      try {
+        await apiCall('/api/recurring_add', 'POST', {
+          title: document.getElementById('mrec-title').value.trim(),
+          amount: Number(document.getElementById('mrec-amt').value || 0),
+          currency: document.getElementById('mrec-cur').value,
+          category: document.getElementById('mrec-cat').value,
+          day_of_month: Number(document.getElementById('mrec-day').value || 1),
+        });
+        haptic('success'); closeModal('modal-rec'); showToast('Doimiy to\'lov qo\'shildi 🔁'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function payRecurringAction(rid) {
+      try {
+        await apiCall('/api/recurring_pay', 'POST', { recurring_id: rid });
+        haptic('success'); showToast('To\'lov xarajatga yozildi ✅'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function deleteRecurringAction(rid) {
+      try {
+        await apiCall('/api/recurring_delete', 'POST', { recurring_id: rid });
+        haptic('medium'); showToast('O\'chirildi'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+
+    /* ==================== AI INSIGHT & SETTINGS ==================== */
+    async function fetchAiInsight() {
+      const btn = document.getElementById('ai-btn');
+      const body = document.getElementById('ai-body');
+      haptic('medium');
+      btn.disabled = true; btn.innerText = '⏳ Tahlil...';
+      body.innerHTML = '<i>AI sizning real raqamlaringizni tahlil qilmoqda...</i>';
+      try {
+        const res = await apiCall('/api/ai_insight', 'POST', {});
+        body.style.color = 'var(--text)';
+        body.innerHTML = sanitizeAiHtml(res.insight_html || '');
+        haptic('success');
+      } catch (e) {
+        body.innerHTML = `<span style="color:var(--red);">${esc(e.message || 'Xatolik')}</span>`;
+      } finally {
+        btn.disabled = false; btn.innerText = '✨ Yangilash';
+      }
+    }
+    async function toggleCurrency() {
+      try {
+        await apiCall('/api/toggle_currency', 'POST', {});
+        haptic('light'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function toggleDaily() {
+      try {
+        await apiCall('/api/toggle_daily', 'POST', {});
+        haptic('light'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function toggleWeeklyAi() {
+      try {
+        await apiCall('/api/toggle_weekly_ai', 'POST', {});
+        haptic('light'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+
+    /* ==================== BOOT ==================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (tg) {
+        try { tg.ready(); tg.expand(); } catch (e) {}
+      }
+      const qApi = sanitizeApiUrl(urlParams.get('api') || '');
+      if (qApi) { state.apiUrl = qApi; localStorage.setItem('hisobchi_api_url', qApi); }
+      else { state.apiUrl = sanitizeApiUrl(localStorage.getItem('hisobchi_api_url') || ''); }
+      applyTheme();
+      loadDashboard(false);
     });
   </script>
 </body>
