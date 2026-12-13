@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Hisobchi AI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- ==================== MODAL: CUSTOM CATEGORY ==================== -->
+  <div id="modal-cat" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-cat')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">🏷 Yangi kategoriya</div>
+        <button class="icon-btn" onclick="closeModal('modal-cat')">✕</button>
+      </div>
+      <label class="lbl">Ikonka tanlang</label>
+      <div id="mcat-emojis" class="emoji-grid"></div>
+      <label class="lbl">Kategoriya nomi</label>
+      <input id="mcat-name" class="inp" type="text" maxlength="28" placeholder="Masalan: Benzin, Bolalar, Sport..." />
+      <button class="btn btn-pri" style="margin-top:14px;" onclick="saveCustomCategory()">✅ Qo'shish</button>
+    </div>
+  </div>
+
   <script>
     (function () {
       try {
@@ -178,6 +194,48 @@
     .hero-stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
     .hero-stat-val.in { color: #6ee7b7; }
     .hero-stat-val.out { color: #fda4af; }
+    .hero-safe {
+      margin-top: 10px; padding: 9px 11px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .hero-safe-l { color: rgba(226, 232, 240, 0.88); font-weight: 700; }
+    .hero-safe-v { color: #fde68a; font-weight: 900; }
+    .hero-safe-f { font-size: 10.5px; color: rgba(226, 232, 240, 0.74); font-weight: 700; }
+    .hero-safe-f.warn { color: #fda4af; }
+
+    /* ==================== FINANCIAL CALENDAR (CLEAN 7-COL GRID) ==================== */
+    .seg-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--surface-2); padding: 4px; border-radius: 13px; margin-bottom: 11px;
+    }
+    .cal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-title { font-size: 14.5px; font-weight: 800; }
+    .cal-wds { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 10.5px; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-cell {
+      aspect-ratio: 1 / 1.05; border-radius: 11px; padding: 4px 2px;
+      background: var(--surface-2); border: 1.5px solid transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: border-color 0.12s, background 0.12s;
+    }
+    .cal-cell.empty-c { background: transparent; cursor: default; pointer-events: none; }
+    .cal-cell.today { border-color: rgba(129, 140, 248, 0.65); }
+    .cal-cell.sel { border-color: var(--accent); background: var(--accent-soft); }
+    .cal-d { font-size: 12px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .cal-dots { display: flex; gap: 3px; align-items: center; justify-content: center; height: 7px; }
+    .c-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .c-dot.in { background: var(--green); }
+    .c-dot.out { background: var(--red); }
+    .c-dot.due { background: var(--amber); }
+
+    .emoji-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 6px; }
+    .em-btn {
+      height: 38px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-2);
+      font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .em-btn.active { border-color: var(--accent); background: var(--accent-soft); }
 
     /* ==================== WALLETS CAROUSEL ==================== */
     .wallets-scroll {
@@ -474,6 +532,7 @@
       <div class="top-actions">
         <div id="streak-pill" class="streak-pill hidden">🔥 0</div>
         <button id="cur-btn" class="cur-pill" onclick="toggleCurrency()">UZS</button>
+        <button id="priv-btn" class="icon-btn" onclick="togglePrivacy()" aria-label="Balansni yashirish">👁</button>
         <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" aria-label="Rejim">☀️</button>
         <button class="icon-btn" onclick="loadDashboard(true)" aria-label="Yangilash">🔄</button>
       </div>
@@ -500,6 +559,10 @@
             <div id="hero-out" class="hero-stat-val out mono">-0</div>
           </div>
         </div>
+        <div id="hero-safe" class="hero-safe hidden">
+          <span class="hero-safe-l">💡 Bugungi erkin limit: <span id="hero-safe-val" class="hero-safe-v mono">0</span></span>
+          <span id="hero-forecast" class="hero-safe-f mono"></span>
+        </div>
       </div>
 
       <!-- Wallets Horizontal Carousel -->
@@ -511,6 +574,10 @@
 
       <!-- Period Donut Analytics -->
       <div class="card">
+        <div class="sec-hdr" style="margin-bottom:9px;">
+          <span class="sec-title">🍩 Xarajatlar tahlili</span>
+          <button class="sec-link" onclick="downloadReportCardPNG()">📥 Karta</button>
+        </div>
         <div class="seg-3">
           <button id="per-day" class="seg-btn" onclick="setPeriod('day')">Bugun</button>
           <button id="per-week" class="seg-btn" onclick="setPeriod('week')">7 kun</button>
@@ -549,16 +616,34 @@
       </div>
     </section>
 
-    <!-- ==================== 2. TARIX (LEDGER) ==================== -->
+    <!-- ==================== 2. TARIX (LEDGER + KALENDAR) ==================== -->
     <section id="view-history" class="hidden">
-      <input id="tx-search" class="search-inp" type="text" placeholder="🔍 Qidirish (taksi, osh, karta...)" oninput="renderHistory()" />
-      <div class="chips">
-        <button class="chip active" data-txf="ALL" onclick="setTxFilter('ALL', this)">Barchasi</button>
-        <button class="chip" data-txf="EXPENSE" onclick="setTxFilter('EXPENSE', this)">📤 Chiqim</button>
-        <button class="chip" data-txf="INCOME" onclick="setTxFilter('INCOME', this)">📥 Kirim</button>
-        <button class="chip" data-txf="TRANSFER" onclick="setTxFilter('TRANSFER', this)">🔁 O'tkazma</button>
+      <div class="seg-2">
+        <button id="hm-list" class="seg-btn active" onclick="setHistMode('list')">📋 Ro'yxat</button>
+        <button id="hm-cal" class="seg-btn" onclick="setHistMode('cal')">📅 Kalendar</button>
       </div>
-      <div id="history-list"></div>
+      <div id="hist-list-wrap">
+        <input id="tx-search" class="search-inp" type="text" placeholder="🔍 Qidirish (taksi, osh, karta...)" oninput="renderHistory()" />
+        <div class="chips">
+          <button class="chip active" data-txf="ALL" onclick="setTxFilter('ALL', this)">Barchasi</button>
+          <button class="chip" data-txf="EXPENSE" onclick="setTxFilter('EXPENSE', this)">📤 Chiqim</button>
+          <button class="chip" data-txf="INCOME" onclick="setTxFilter('INCOME', this)">📥 Kirim</button>
+          <button class="chip" data-txf="TRANSFER" onclick="setTxFilter('TRANSFER', this)">🔁 O'tkazma</button>
+        </div>
+        <div id="history-list"></div>
+      </div>
+      <div id="hist-cal-wrap" class="hidden">
+        <div class="card">
+          <div class="cal-hdr">
+            <button class="icon-btn" onclick="shiftCalMonth(-1)">‹</button>
+            <div id="cal-title" class="cal-title">Dekabr 2026</div>
+            <button class="icon-btn" onclick="shiftCalMonth(1)">›</button>
+          </div>
+          <div class="cal-wds"><span>Du</span><span>Se</span><span>Ch</span><span>Pa</span><span>Ju</span><span>Sh</span><span>Ya</span></div>
+          <div id="cal-grid" class="cal-grid"></div>
+        </div>
+        <div id="cal-day-detail"></div>
+      </div>
     </section>
 
     <!-- ==================== 3. QARZLAR (pDaftar PRO) ==================== -->
@@ -870,22 +955,45 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: CUSTOM CATEGORY ==================== -->
+  <div id="modal-cat" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-cat')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">🏷 Yangi kategoriya</div>
+        <button class="icon-btn" onclick="closeModal('modal-cat')">✕</button>
+      </div>
+      <label class="lbl">Ikonka tanlang</label>
+      <div id="mcat-emojis" class="emoji-grid"></div>
+      <label class="lbl">Kategoriya nomi</label>
+      <input id="mcat-name" class="inp" type="text" maxlength="28" placeholder="Masalan: Benzin, Bolalar, Sport..." />
+      <button class="btn btn-pri" style="margin-top:14px;" onclick="saveCustomCategory()">✅ Qo'shish</button>
+    </div>
+  </div>
+
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     const urlParams = new URLSearchParams(window.location.search);
     const PALETTE = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#06b6d4', '#a855f7', '#ec4899', '#84cc16', '#f97316', '#64748b'];
+    const CUSTOM_EMOJIS = ['⛽️', '👶', '🏋️', '💇‍♂️', '☕️', '🐾', '🎮', '✈️', '🛠', '📚', '💍', '🏥', '🛍', '🎵'];
+    const UZ_MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
 
     const state = {
       apiUrl: '',
       period: 'month',
       tab: 'dashboard',
       txFilter: 'ALL',
+      histMode: 'list',
+      calYm: '',
+      calSelectedDate: '',
+      hideBalances: localStorage.getItem('hisobchi_hide_bal') === '1',
       data: null,
       addType: 'EXPENSE',
       addCur: 'UZS',
       addWalletId: 0,
       addToWalletId: 0,
       addCat: 'oziq_ovqat',
+      newCatEmoji: '⛽️',
       debtType: 'GIVEN',
       hlCat: null,
     };
@@ -915,7 +1023,8 @@
       clearTimeout(window._tT);
       window._tT = setTimeout(() => el.classList.add('hidden'), 2600);
     }
-    function fmtMoney(uzs, forceCur = null) {
+    function fmtMoney(uzs, forceCur = null, ignorePrivacy = false) {
+      if (state.hideBalances && !ignorePrivacy) return '•••••';
       const cur = forceCur || state.data?.display_currency || 'UZS';
       const rate = Number(state.data?.usd_rate || 12186);
       const val = Number(uzs || 0);
@@ -926,11 +1035,21 @@
       return Math.round(val).toLocaleString('uz-UZ') + " so'm";
     }
     function fmtWalletNative(w) {
+      if (state.hideBalances) return '•••••';
       if (w.currency === 'USD') {
         const v = Number(w.balance_native || 0);
         return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
       }
       return Math.round(Number(w.balance_native || 0)).toLocaleString('uz-UZ') + " so'm";
+    }
+    function togglePrivacy() {
+      state.hideBalances = !state.hideBalances;
+      localStorage.setItem('hisobchi_hide_bal', state.hideBalances ? '1' : '0');
+      haptic('light');
+      const pb = document.getElementById('priv-btn');
+      if (pb) pb.innerText = state.hideBalances ? '🙈' : '👁';
+      renderAll();
+      showToast(state.hideBalances ? 'Summalar yashirildi 🙈' : 'Summalar ko\'rsatildi 👁');
     }
 
     /* ==================== THEME ==================== */
@@ -1016,6 +1135,8 @@
     function renderAll() {
       const d = state.data;
       if (!d) return;
+      const pb = document.getElementById('priv-btn');
+      if (pb) pb.innerText = state.hideBalances ? '🙈' : '👁';
       document.getElementById('brand-name').innerText = d.brand_name || 'Hisobchi AI';
       document.getElementById('hdr-rate').innerText = `1$ = ${Math.round(Number(d.usd_rate || 12186)).toLocaleString('uz-UZ')} so'm`;
       document.getElementById('cur-btn').innerText = d.display_currency === 'USD' ? '$ USD' : 'UZS';
@@ -1055,11 +1176,38 @@
         cb.classList.add('hidden');
       }
 
+      // Safe-to-Spend & Month-End Forecast inside Hero
+      const sf = d.safe_to_spend || {};
+      const sfBox = document.getElementById('hero-safe');
+      if (Number(sf.daily_safe_uzs || 0) > 0 || Number(sf.projected_month_expense_uzs || 0) > 0) {
+        document.getElementById('hero-safe-val').innerText = fmtMoney(sf.daily_safe_uzs || 0);
+        const fcEl = document.getElementById('hero-forecast');
+        if (Number(sf.over_budget_risk_uzs || 0) > 0) {
+          fcEl.innerText = `⚠️ +${fmtMoney(sf.over_budget_risk_uzs)} xavf`;
+          fcEl.className = 'hero-safe-f warn mono';
+        } else if (Number(sf.projected_month_expense_uzs || 0) > 0) {
+          fcEl.innerText = `Prognoz: ~${fmtMoney(sf.projected_month_expense_uzs)}`;
+          fcEl.className = 'hero-safe-f mono';
+        } else {
+          fcEl.innerText = `${sf.days_left || 1} kun qoldi`;
+          fcEl.className = 'hero-safe-f mono';
+        }
+        sfBox.classList.remove('hidden');
+      } else {
+        sfBox.classList.add('hidden');
+      }
+
+      if (d.calendar && !state.calYm) {
+        state.calYm = d.calendar.ym;
+        state.calSelectedDate = d.today || '';
+      }
+
       renderWallets();
       renderDonut();
       renderTrend();
       renderBudgets();
       renderHistory();
+      renderCalendar();
       renderDebts();
       renderGoals();
       renderRecurring();
@@ -1356,6 +1504,86 @@
       document.querySelectorAll('#view-history .chip').forEach(c => c.classList.toggle('active', c === btn));
       renderHistory();
     }
+    function setHistMode(mode) {
+      haptic('light');
+      state.histMode = mode;
+      document.getElementById('hm-list').classList.toggle('active', mode === 'list');
+      document.getElementById('hm-cal').classList.toggle('active', mode === 'cal');
+      document.getElementById('hist-list-wrap').classList.toggle('hidden', mode !== 'list');
+      document.getElementById('hist-cal-wrap').classList.toggle('hidden', mode !== 'cal');
+      if (mode === 'cal') renderCalendar();
+    }
+    async function shiftCalMonth(delta) {
+      haptic('light');
+      const cur = state.calYm || (state.data?.calendar?.ym) || '2026-12';
+      let y = Number(cur.slice(0, 4)), m = Number(cur.slice(5, 7)) + delta;
+      if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+      const nxt = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}`;
+      state.calYm = nxt;
+      try {
+        const res = await apiCall(`/api/calendar?ym=${nxt}`);
+        if (state.data) state.data.calendar = res.calendar;
+        state.calSelectedDate = `${nxt}-01`;
+        renderCalendar();
+      } catch (e) { showToast(e.message || 'Xatolik'); }
+    }
+    function renderCalendar() {
+      const cal = state.data?.calendar;
+      const grid = document.getElementById('cal-grid');
+      if (!cal || !grid) return;
+      document.getElementById('cal-title').innerText = `${UZ_MONTHS[(cal.month || 1) - 1]} ${cal.year}`;
+      const todayS = state.data?.today || '';
+      let html = '';
+      for (let i = 0; i < (cal.first_weekday || 0); i++) {
+        html += '<div class="cal-cell empty-c"></div>';
+      }
+      (cal.days || []).forEach(d => {
+        const isToday = d.date === todayS;
+        const isSel = d.date === state.calSelectedDate;
+        const dots =
+          (d.income_uzs > 0 ? '<span class="c-dot in"></span>' : '') +
+          (d.expense_uzs > 0 ? '<span class="c-dot out"></span>' : '') +
+          (d.has_due ? '<span class="c-dot due"></span>' : '');
+        html += `
+          <div class="cal-cell ${isToday ? 'today' : ''} ${isSel ? 'sel' : ''}" onclick="selectCalDay('${esc(d.date)}')">
+            <span class="cal-d mono">${d.day}</span>
+            <div class="cal-dots">${dots}</div>
+          </div>`;
+      });
+      grid.innerHTML = html;
+      renderCalDayDetail();
+    }
+    function selectCalDay(ds) {
+      haptic('light');
+      state.calSelectedDate = ds;
+      renderCalendar();
+    }
+    function renderCalDayDetail() {
+      const box = document.getElementById('cal-day-detail');
+      if (!box) return;
+      const ds = state.calSelectedDate || state.data?.today || '';
+      const dayNum = Number(ds.slice(8, 10) || 0);
+      const txs = (state.data?.transactions || []).filter(t => t.tx_date === ds);
+      const debts = (state.data?.debts || []).filter(d => d.due_date === ds);
+      const recs = (state.data?.recurring || []).filter(r => Number(r.day_of_month) === dayNum);
+      let html = `<div class="date-hdr">📅 ${esc(ds)}</div>`;
+      if (!txs.length && !debts.length && !recs.length) {
+        box.innerHTML = html + '<div class="card empty" style="padding:14px;">Bu kunda yozuvlar yo\'q</div>';
+        return;
+      }
+      recs.forEach(r => {
+        html += `<div class="tx-row" onclick="switchTab('plan')"><div class="tx-left"><div class="tx-ic">🔁</div><div><div class="tx-title">${esc(r.title)}</div><div class="tx-meta">Doimiy to'lov</div></div></div><div class="tx-amt mono" style="color:var(--amber);">${esc(fmtMoney(r.amount_uzs))}</div></div>`;
+      });
+      debts.forEach(d => {
+        html += `<div class="tx-row" onclick="switchTab('debts')"><div class="tx-left"><div class="tx-ic">🤝</div><div><div class="tx-title">${esc(d.person_name)}</div><div class="tx-meta">Qarz qaytarish kuni</div></div></div><div class="tx-amt mono" style="color:var(--amber);">${esc(fmtMoney(d.remaining_uzs))}</div></div>`;
+      });
+      txs.forEach(t => {
+        const cls = t.tx_type === 'INCOME' ? 'in' : (t.tx_type === 'TRANSFER' ? 'tr' : 'out');
+        const sign = t.tx_type === 'INCOME' ? '+' : (t.tx_type === 'TRANSFER' ? '⇄ ' : '-');
+        html += `<div class="tx-row" onclick="openEditTxModal(${t.id})"><div class="tx-left"><div class="tx-ic">${esc(t.cat_icon || '📦')}</div><div style="min-width:0;"><div class="tx-title">${esc(t.description || t.cat_label)}</div><div class="tx-meta">${esc(t.wallet_name || '')} · ${esc(t.time_str || '')}</div></div></div><div class="tx-amt ${cls} mono">${sign}${esc(fmtMoney(t.amount_uzs))}</div></div>`;
+      });
+      box.innerHTML = html;
+    }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     /* ==================== QUICK ADD (+ MODAL) ==================== */
@@ -1410,7 +1638,113 @@
         <button class="cat-cell ${c.key === state.addCat ? 'active' : ''}" onclick="state.addCat='${esc(c.key)}';renderAddSelectors()">
           <span class="cat-cell-ic">${esc(c.icon)}</span>
           <span class="cat-cell-lbl">${esc(c.label)}</span>
-        </button>`).join('');
+        </button>`).join('') + `
+        <button class="cat-cell" style="border-style:dashed;" onclick="openCustomCatModal()">
+          <span class="cat-cell-ic">➕</span>
+          <span class="cat-cell-lbl">Yangi</span>
+        </button>`;
+    }
+    function openCustomCatModal() {
+      haptic('light');
+      state.newCatEmoji = CUSTOM_EMOJIS[0];
+      document.getElementById('mcat-name').value = '';
+      renderCustomCatEmojis();
+      document.getElementById('modal-cat').classList.remove('hidden');
+    }
+    function renderCustomCatEmojis() {
+      document.getElementById('mcat-emojis').innerHTML = CUSTOM_EMOJIS.map(em =>
+        `<button class="em-btn ${em === state.newCatEmoji ? 'active' : ''}" onclick="state.newCatEmoji='${em}';renderCustomCatEmojis()">${em}</button>`
+      ).join('');
+    }
+    async function saveCustomCategory() {
+      const lbl = document.getElementById('mcat-name').value.trim();
+      if (lbl.length < 2) { showToast('Kamida 2 harf kiriting'); return; }
+      try {
+        const res = await apiCall('/api/category_add', 'POST', {
+          tx_type: state.addType === 'INCOME' ? 'INCOME' : 'EXPENSE',
+          icon: state.newCatEmoji,
+          label: lbl,
+        });
+        haptic('success');
+        closeModal('modal-cat');
+        state.addCat = res.category.key;
+        await loadDashboard(false);
+        renderAddSelectors();
+        showToast(`${res.category.icon} ${res.category.label} qo'shildi!`);
+      } catch (e) { showToast(e.message || 'Xatolik'); }
+    }
+
+    /* ==================== PNG MONTHLY REPORT CARD DOWNLOAD ==================== */
+    function downloadReportCardPNG() {
+      const d = state.data;
+      if (!d) return;
+      haptic('medium');
+      const W = 900, H = 1080;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#070b14'); bg.addColorStop(0.55, '#131836'); bg.addColorStop(1, '#062c24');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(129,140,248,0.28)'; ctx.lineWidth = 3;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+
+      ctx.fillStyle = '#a5b4fc'; ctx.font = '700 24px sans-serif';
+      ctx.fillText('💎 ' + (d.brand_name || 'HISOBCHI AI').toUpperCase(), 64, 92);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 20px sans-serif';
+      ctx.fillText(d.report?.title || 'Oylik Hisobot', 64, 130);
+
+      // Balance box
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(64, 168, W - 128, 170);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 20px sans-serif';
+      ctx.fillText('UMUMIY KAPITAL', 94, 212);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '900 48px monospace';
+      ctx.fillText(fmtMoney(d.balance?.balance_uzs || 0, null, true), 94, 278);
+
+      // Income / Expense split
+      const halfW = (W - 152) / 2;
+      ctx.fillStyle = 'rgba(16,185,129,0.14)'; ctx.fillRect(64, 362, halfW, 118);
+      ctx.fillStyle = '#6ee7b7'; ctx.font = '700 18px sans-serif'; ctx.fillText('KIRIM', 90, 400);
+      ctx.font = '900 30px monospace'; ctx.fillText('+' + fmtMoney(d.report?.income_uzs || 0, null, true), 90, 448);
+
+      ctx.fillStyle = 'rgba(244,63,94,0.14)'; ctx.fillRect(88 + halfW, 362, halfW, 118);
+      ctx.fillStyle = '#fda4af'; ctx.font = '700 18px sans-serif'; ctx.fillText('CHIQIM', 114 + halfW, 400);
+      ctx.font = '900 30px monospace'; ctx.fillText('-' + fmtMoney(d.report?.expense_uzs || 0, null, true), 114 + halfW, 448);
+
+      // Top categories
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '800 24px sans-serif';
+      ctx.fillText('TOP XARAJAT KATEGORIYALARI', 64, 536);
+      const cats = (d.report?.categories || []).slice(0, 5);
+      let y = 584;
+      if (!cats.length) {
+        ctx.fillStyle = '#94a3b8'; ctx.font = '600 22px sans-serif';
+        ctx.fillText('Bu davrda xarajatlar kiritilmagan', 64, y);
+      } else {
+        cats.forEach((cat, idx) => {
+          ctx.fillStyle = '#f8fafc'; ctx.font = '700 22px sans-serif';
+          ctx.fillText(`${cat.icon} ${cat.label}`, 64, y);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '800 21px monospace';
+          const amtTxt = `${fmtMoney(cat.amount_uzs, null, true)} (${cat.percent}%)`;
+          const tw = ctx.measureText(amtTxt).width;
+          ctx.fillText(amtTxt, W - 64 - tw, y);
+          ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fillRect(64, y + 14, W - 128, 12);
+          ctx.fillStyle = PALETTE[idx % PALETTE.length];
+          ctx.fillRect(64, y + 14, Math.max(12, ((W - 128) * Math.min(100, cat.percent)) / 100), 12);
+          y += 74;
+        });
+      }
+
+      // Footer
+      ctx.fillStyle = '#64748b'; ctx.font = '600 18px monospace';
+      ctx.fillText(`@HisobchiAgentRobot  ·  ${d.today || ''}`, 64, H - 56);
+
+      const a = document.createElement('a');
+      a.download = `hisobchi-hisobot-${d.today || 'card'}.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
+      showToast('Hisobot kartasi yuklandi 📥');
     }
     async function submitQuickAdd() {
       const amt = Number(document.getElementById('add-amount').value || 0);
