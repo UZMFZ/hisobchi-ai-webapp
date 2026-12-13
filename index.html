@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Hisobchi AI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- ==================== MODAL: TEAM CREATE / JOIN ==================== -->
+  <div id="modal-team" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-team')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">👥 Jamoa / Oila hisobi</div>
+        <button class="icon-btn" onclick="closeModal('modal-team')">✕</button>
+      </div>
+      <label class="lbl">Yangi jamoa yaratish</label>
+      <div style="display:flex;gap:8px;">
+        <input id="mt-name" class="inp" type="text" maxlength="40" placeholder="Masalan: Oilaviy byudjet, Do'kon" />
+        <button class="btn btn-pri" style="width:auto;padding:0 16px;" onclick="createTeamAction()">Yaratish</button>
+      </div>
+      <div style="text-align:center;color:var(--muted);font-size:11.5px;font-weight:700;margin:14px 0 6px;">— YOKI —</div>
+      <label class="lbl">Taklif kodi bilan qo'shilish</label>
+      <div style="display:flex;gap:8px;">
+        <input id="mt-code" class="inp mono" type="text" maxlength="16" placeholder="Masalan: A1B2C3D4" />
+        <button class="btn btn-green" style="width:auto;padding:0 16px;" onclick="joinTeamAction()">Qo'shilish</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: CUSTOM CATEGORY ==================== -->
   <div id="modal-cat" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-cat')">
     <div class="modal-sheet">
@@ -236,6 +258,37 @@
       font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .em-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* ==================== 3-SECTION DONUT BREAKDOWN + TEAM SCOPE ==================== */
+    .mode-pills {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .mode-pill {
+      border: 1.5px solid var(--border); background: var(--surface-2); color: var(--muted);
+      border-radius: 13px; padding: 9px 4px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      transition: all 0.15s ease; text-align: center;
+    }
+    .mode-pill.act-out { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .mode-pill.act-in { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+    .mode-pill.act-debt { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+
+    .detail-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .detail-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: var(--muted); }
+    .det-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 9px;
+      padding: 9px 10px; border-radius: 13px; background: var(--surface-2); margin-bottom: 6px;
+      cursor: pointer; transition: transform 0.12s;
+    }
+    .det-row:last-child { margin-bottom: 0; }
+    .det-row:active { transform: scale(0.985); }
+    .det-l { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .det-ic { font-size: 18px; width: 32px; height: 32px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .det-name { font-size: 13px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .det-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .det-val { font-size: 13px; font-weight: 800; text-align: right; flex-shrink: 0; }
+    .scope-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .scope-bar::-webkit-scrollbar { display: none; }
+    .w-l4 { font-size: 10px; font-weight: 800; color: var(--accent); margin-left: 4px; }
 
     /* ==================== WALLETS CAROUSEL ==================== */
     .wallets-scroll {
@@ -540,12 +593,15 @@
   </header>
 
   <main class="container">
+    <!-- Personal / Team Switcher (Auto-hidden if user has no team!) -->
+    <div id="team-scope-bar" class="scope-bar hidden"></div>
+
     <!-- ==================== 1. ASOSIY (DASHBOARD) ==================== -->
     <section id="view-dashboard">
       <!-- Hero Net Worth Card -->
       <div class="hero-card">
         <div class="hero-top">
-          <span class="hero-lbl">Umumiy kapital</span>
+          <span id="hero-lbl" class="hero-lbl">Umumiy kapital</span>
           <span id="cmp-badge" class="cmp-badge hidden"></span>
         </div>
         <div id="hero-bal" class="hero-bal mono">0 so'm</div>
@@ -565,25 +621,42 @@
         </div>
       </div>
 
-      <!-- Wallets Horizontal Carousel -->
-      <div class="sec-hdr" style="margin-bottom:6px;">
-        <span class="sec-title">👛 Hamyonlarim</span>
-        <button class="sec-link" onclick="openQuickAdd('TRANSFER')">🔁 O'tkazma</button>
+      <!-- Wallets Horizontal Carousel (Personal mode) -->
+      <div id="wallets-section">
+        <div class="sec-hdr" style="margin-bottom:6px;">
+          <span class="sec-title">💳 Kartalar va hamyonlar</span>
+          <button class="sec-link" onclick="openQuickAdd('TRANSFER')">🔁 O'tkazma</button>
+        </div>
+        <div id="wallets-strip" class="wallets-scroll"></div>
       </div>
-      <div id="wallets-strip" class="wallets-scroll"></div>
 
-      <!-- Period Donut Analytics -->
+      <!-- Team Member Breakdown (Team mode only) -->
+      <div id="team-members-card" class="card hidden">
+        <div class="sec-hdr">
+          <span id="tm-title" class="sec-title">👥 Jamoa a'zolari hisobi</span>
+          <button class="sec-link" onclick="shareActiveTeamInvite()">📤 Taklif</button>
+        </div>
+        <div id="team-members-list"></div>
+      </div>
+
+      <!-- 3-Section Circular Donut Analytics (Chiqim | Kirim | Qarzlar) + Itemized Breakdown -->
       <div class="card">
         <div class="sec-hdr" style="margin-bottom:9px;">
-          <span class="sec-title">🍩 Xarajatlar tahlili</span>
+          <span class="sec-title">📊 Aylana tahlil va tafsilotlar</span>
           <button class="sec-link" onclick="downloadReportCardPNG()">📥 Karta</button>
         </div>
-        <div class="seg-3">
+        <div class="mode-pills">
+          <button id="dm-EXPENSE" class="mode-pill act-out" onclick="setDonutMode('EXPENSE')">📤 Chiqim</button>
+          <button id="dm-INCOME" class="mode-pill" onclick="setDonutMode('INCOME')">📥 Kirim</button>
+          <button id="dm-DEBTS" class="mode-pill" onclick="setDonutMode('DEBTS')">🤝 Qarzlar</button>
+        </div>
+        <div id="donut-per-bar" class="seg-3">
           <button id="per-day" class="seg-btn" onclick="setPeriod('day')">Bugun</button>
           <button id="per-week" class="seg-btn" onclick="setPeriod('week')">7 kun</button>
           <button id="per-month" class="seg-btn active" onclick="setPeriod('month')">Shu oy</button>
         </div>
         <div id="donut-area"></div>
+        <div id="donut-items" class="detail-box"></div>
       </div>
 
       <!-- 14-Day Cashflow Bar Chart -->
@@ -680,6 +753,15 @@
           <button class="sec-link" onclick="openRecurringModal()">+ To'lov</button>
         </div>
         <div id="recurring-list"></div>
+      </div>
+
+      <!-- Team / Family Shared Accounting -->
+      <div class="card">
+        <div class="sec-hdr">
+          <span class="sec-title">👥 Jamoaviy / Oilaviy hisob</span>
+          <button class="sec-link" onclick="openTeamModal()">+ Jamoa</button>
+        </div>
+        <div id="teams-list"></div>
       </div>
 
       <!-- Settings -->
@@ -824,6 +906,8 @@
       </div>
       <label class="lbl">Boshlang'ich balans (hozirda qancha bor)</label>
       <input id="mw-init" class="inp mono" type="number" inputmode="decimal" placeholder="0" />
+      <label class="lbl">Karta oxirgi 4 raqami (ixtiyoriy — avto-monitoring)</label>
+      <input id="mw-last4" class="inp mono" type="text" maxlength="4" inputmode="numeric" placeholder="Masalan: 4010" />
       <div style="display:flex;gap:8px;margin-top:14px;">
         <button id="mw-del-btn" class="btn btn-red hidden" style="width:auto;padding:13px 16px;" onclick="deleteWalletAction()">🗑</button>
         <button class="btn btn-pri" onclick="saveWalletAction()">💾 Saqlash</button>
@@ -955,6 +1039,28 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: TEAM CREATE / JOIN ==================== -->
+  <div id="modal-team" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-team')">
+    <div class="modal-sheet">
+      <div class="handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">👥 Jamoa / Oila hisobi</div>
+        <button class="icon-btn" onclick="closeModal('modal-team')">✕</button>
+      </div>
+      <label class="lbl">Yangi jamoa yaratish</label>
+      <div style="display:flex;gap:8px;">
+        <input id="mt-name" class="inp" type="text" maxlength="40" placeholder="Masalan: Oilaviy byudjet, Do'kon" />
+        <button class="btn btn-pri" style="width:auto;padding:0 16px;" onclick="createTeamAction()">Yaratish</button>
+      </div>
+      <div style="text-align:center;color:var(--muted);font-size:11.5px;font-weight:700;margin:14px 0 6px;">— YOKI —</div>
+      <label class="lbl">Taklif kodi bilan qo'shilish</label>
+      <div style="display:flex;gap:8px;">
+        <input id="mt-code" class="inp mono" type="text" maxlength="16" placeholder="Masalan: A1B2C3D4" />
+        <button class="btn btn-green" style="width:auto;padding:0 16px;" onclick="joinTeamAction()">Qo'shilish</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: CUSTOM CATEGORY ==================== -->
   <div id="modal-cat" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-cat')">
     <div class="modal-sheet">
@@ -975,12 +1081,14 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     const urlParams = new URLSearchParams(window.location.search);
     const PALETTE = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#06b6d4', '#a855f7', '#ec4899', '#84cc16', '#f97316', '#64748b'];
+    const INC_PALETTE = ['#10b981', '#06b6d4', '#6366f1', '#34d399', '#38bdf8', '#a855f7'];
     const CUSTOM_EMOJIS = ['⛽️', '👶', '🏋️', '💇‍♂️', '☕️', '🐾', '🎮', '✈️', '🛠', '📚', '💍', '🏥', '🛍', '🎵'];
     const UZ_MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
 
     const state = {
       apiUrl: '',
       period: 'month',
+      donutMode: 'EXPENSE',
       tab: 'dashboard',
       txFilter: 'ALL',
       histMode: 'list',
@@ -1153,7 +1261,14 @@
         sp.classList.add('hidden');
       }
 
-      // Hero
+      // Hero & Scope
+      const isTeam = Number(d.active_team_id || 0) > 0 && Boolean(d.active_team);
+      document.getElementById('hero-lbl').innerText = isTeam ? `👥 ${d.active_team.name}` : 'Umumiy kapital';
+      document.getElementById('wallets-section').classList.toggle('hidden', isTeam);
+      document.getElementById('team-members-card').classList.toggle('hidden', !isTeam);
+      renderTeamScopeBar();
+      if (isTeam) renderTeamMembers();
+
       const balUzs = Number(d.balance?.balance_uzs || 0);
       const hb = document.getElementById('hero-bal');
       hb.innerText = fmtMoney(balUzs);
@@ -1211,6 +1326,7 @@
       renderDebts();
       renderGoals();
       renderRecurring();
+      renderTeamsTab();
     }
 
     function renderWallets() {
@@ -1218,45 +1334,132 @@
       const ws = state.data?.wallets || [];
       let html = '';
       ws.forEach(w => {
+        const l4 = w.card_last4 ? `<span class="w-l4 mono">••${esc(w.card_last4)}</span>` : '';
         html += `
           <div class="w-card" onclick="openWalletModal(${w.id})">
             <div class="w-card-top">
               <span class="w-ic">${esc(w.icon || '💳')}</span>
               <span class="w-cur">${esc(w.currency)}</span>
             </div>
-            <div class="w-name">${esc(w.name)}</div>
+            <div class="w-name">${esc(w.name)}${l4}</div>
             <div class="w-val mono">${esc(fmtWalletNative(w))}</div>
           </div>`;
       });
-      html += `<button class="w-add" onclick="openWalletModal(0)"><span style="font-size:20px;">＋</span><span>Hamyon</span></button>`;
+      html += `<button class="w-add" onclick="openWalletModal(0)"><span style="font-size:20px;">＋</span><span>Karta / Hamyon</span></button>`;
       box.innerHTML = html;
+    }
+
+    function setDonutMode(m) {
+      haptic('light');
+      state.donutMode = m;
+      state.hlCat = null;
+      document.getElementById('dm-EXPENSE').className = 'mode-pill' + (m === 'EXPENSE' ? ' act-out' : '');
+      document.getElementById('dm-INCOME').className = 'mode-pill' + (m === 'INCOME' ? ' act-in' : '');
+      document.getElementById('dm-DEBTS').className = 'mode-pill' + (m === 'DEBTS' ? ' act-debt' : '');
+      document.getElementById('donut-per-bar').classList.toggle('hidden', m === 'DEBTS');
+      renderDonut();
     }
 
     function renderDonut() {
       const box = document.getElementById('donut-area');
-      const cats = state.data?.report?.categories || [];
-      const totalExp = Number(state.data?.report?.expense_uzs || 0);
-      if (!cats.length || totalExp <= 0) {
-        box.innerHTML = '<div class="empty">Bu davrda hali xarajat yo\'q.<br/>Pastdagi <b>+</b> tugmasini bosing yoki botga golos yuboring!</div>';
+      const detBox = document.getElementById('donut-items');
+      const m = state.donutMode;
+      const todayS = state.data?.today || '';
+
+      if (m === 'DEBTS') {
+        const debts = state.data?.debts || [];
+        const givenSum = debts.filter(x => x.debt_type === 'GIVEN').reduce((a, b) => a + Number(b.remaining_uzs || 0), 0);
+        const takenSum = debts.filter(x => x.debt_type === 'TAKEN').reduce((a, b) => a + Number(b.remaining_uzs || 0), 0);
+        const totalD = givenSum + takenSum;
+        if (!debts.length || totalD <= 0) {
+          box.innerHTML = '<div class="empty">Hozircha faol qarzlar yo\'q.</div>';
+          detBox.innerHTML = '';
+          return;
+        }
+        const slices = [];
+        if (givenSum > 0) slices.push({ key: 'GIVEN', icon: '📤', label: 'Menga qarzdor', amount_uzs: givenSum, percent: Math.round((givenSum / totalD) * 100), col: '#10b981' });
+        if (takenSum > 0) slices.push({ key: 'TAKEN', icon: '📥', label: 'Men qarzdorman', amount_uzs: takenSum, percent: Math.round((takenSum / totalD) * 100), col: '#f43f5e' });
+        const R = 56, C = 2 * Math.PI * R;
+        let offset = 0, arcs = '';
+        slices.forEach(s => {
+          const len = (s.amount_uzs / totalD) * C;
+          const sw = state.hlCat === s.key ? 20 : 16;
+          arcs += `<circle cx="75" cy="75" r="${R}" fill="none" stroke="${s.col}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" style="cursor:pointer;" onclick="toggleHlCat('${s.key}')" />`;
+          offset += len;
+        });
+        const actS = slices.find(s => s.key === state.hlCat);
+        box.innerHTML = `
+          <div class="donut-wrap">
+            <div class="donut-box">
+              <svg width="150" height="150" viewBox="0 0 150 150" style="transform:rotate(-90deg);">
+                <circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="16" />
+                ${arcs}
+              </svg>
+              <div class="donut-center">
+                <div class="donut-c-lbl">${esc(actS ? actS.label : 'Jami qarzlar')}</div>
+                <div class="donut-c-val mono">${esc(fmtMoney(actS ? actS.amount_uzs : totalD))}</div>
+              </div>
+            </div>
+            <div class="legend-list">${slices.map(s => `
+              <div class="leg-row ${state.hlCat === s.key ? 'hl' : ''}" onclick="toggleHlCat('${s.key}')">
+                <div class="leg-l"><span class="leg-dot" style="background:${s.col};"></span><span class="leg-name">${s.icon} ${esc(s.label)}</span></div>
+                <div class="leg-r"><div class="leg-pct mono">${s.percent}%</div><div class="leg-amt mono">${esc(fmtMoney(s.amount_uzs))}</div></div>
+              </div>`).join('')}
+            </div>
+          </div>`;
+
+        const shownDebts = state.hlCat ? debts.filter(x => x.debt_type === state.hlCat) : debts;
+        detBox.innerHTML = `
+          <div class="detail-hdr">
+            <span>🤝 Faol qarzlar (${shownDebts.length} ta)</span>
+            ${state.hlCat ? `<button class="sec-link" onclick="toggleHlCat(null)">Barchasi ✕</button>` : `<button class="sec-link" onclick="switchTab('debts')">Boshqarish →</button>`}
+          </div>
+          ${shownDebts.slice(0, 12).map(item => {
+            const isG = item.debt_type === 'GIVEN';
+            const meta = `${isG ? 'Menga qarzdor' : 'Men qarzdorman'}${item.due_date ? ' · Muddat: ' + item.due_date : ''}${item.created_str ? ' · ' + item.created_str : ''}`;
+            return `
+              <div class="det-row" onclick="openRepayModal(${item.id})">
+                <div class="det-l">
+                  <div class="det-ic">${isG ? '📤' : '📥'}</div>
+                  <div style="min-width:0;">
+                    <div class="det-name">${esc(item.person_name)}${item.note ? ' — ' + esc(item.note) : ''}</div>
+                    <div class="det-sub">${esc(meta)}</div>
+                  </div>
+                </div>
+                <div class="det-val mono" style="color:${isG ? 'var(--green)' : 'var(--red)'};">${esc(fmtMoney(item.remaining_uzs))}</div>
+              </div>`;
+          }).join('')}`;
         return;
       }
+
+      const isInc = m === 'INCOME';
+      const cats = isInc ? (state.data?.report?.income_categories || []) : (state.data?.report?.categories || []);
+      const totalAmt = Number(isInc ? (state.data?.report?.income_uzs || 0) : (state.data?.report?.expense_uzs || 0));
+      const pal = isInc ? INC_PALETTE : PALETTE;
+
+      if (!cats.length || totalAmt <= 0) {
+        box.innerHTML = `<div class="empty">Bu davrda hali ${isInc ? 'kirim' : 'chiqim'} yo'q.<br/>Pastdagi <b>+</b> tugmasini bosing yoki botga golos yuboring!</div>`;
+        detBox.innerHTML = '';
+        return;
+      }
+
       const R = 56, C = 2 * Math.PI * R;
       let offset = 0, arcs = '';
       cats.forEach((c, idx) => {
-        const frac = Math.max(0.005, Number(c.amount_uzs) / totalExp);
+        const frac = Math.max(0.005, Number(c.amount_uzs) / totalAmt);
         const len = frac * C;
-        const col = PALETTE[idx % PALETTE.length];
+        const col = pal[idx % pal.length];
         const sw = state.hlCat === c.key ? 20 : 16;
         arcs += `<circle cx="75" cy="75" r="${R}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" style="cursor:pointer;transition:stroke-width .15s;" onclick="toggleHlCat('${esc(c.key)}')" />`;
         offset += len;
       });
       const activeC = cats.find(x => x.key === state.hlCat);
-      const centerLbl = activeC ? `${activeC.icon} ${activeC.label}` : 'Jami chiqim';
-      const centerVal = fmtMoney(activeC ? activeC.amount_uzs : totalExp);
+      const centerLbl = activeC ? `${activeC.icon} ${activeC.label}` : (isInc ? 'Jami kirim' : 'Jami chiqim');
+      const centerVal = fmtMoney(activeC ? activeC.amount_uzs : totalAmt);
 
       let legHtml = '';
       cats.slice(0, 6).forEach((c, idx) => {
-        const col = PALETTE[idx % PALETTE.length];
+        const col = pal[idx % pal.length];
         legHtml += `
           <div class="leg-row ${state.hlCat === c.key ? 'hl' : ''}" onclick="toggleHlCat('${esc(c.key)}')">
             <div class="leg-l">
@@ -1279,16 +1482,158 @@
             </svg>
             <div class="donut-center">
               <div class="donut-c-lbl">${esc(centerLbl)}</div>
-              <div class="donut-c-val mono">${esc(centerVal)}</div>
+              <div class="donut-c-val mono" style="color:${isInc ? 'var(--green)' : 'var(--text)'};">${esc(centerVal)}</div>
             </div>
           </div>
           <div class="legend-list">${legHtml}</div>
         </div>`;
+
+      // Itemized list directly under the donut ("Qayerga / Qayerdan, qancha, soat nechida")
+      let flatItems = [];
+      const srcCats = activeC ? [activeC] : cats;
+      srcCats.forEach(c => {
+        (c.items || []).forEach(it => flatItems.push({ ...it, cat_icon: c.icon, cat_label: c.label }));
+      });
+      flatItems.sort((a, b) => (b.id || 0) - (a.id || 0));
+
+      const hdrTitle = activeC
+        ? `${activeC.icon} ${activeC.label} (${flatItems.length} ta)`
+        : (isInc ? `📥 Kirimlar tafsiloti (${flatItems.length} ta)` : `📤 Chiqimlar tafsiloti (${flatItems.length} ta)`);
+
+      detBox.innerHTML = `
+        <div class="detail-hdr">
+          <span>${esc(hdrTitle)}</span>
+          ${activeC ? `<button class="sec-link" onclick="toggleHlCat(null)">Barchasi ✕</button>` : ''}
+        </div>
+        ${flatItems.slice(0, 15).map(it => {
+          const dayLbl = it.tx_date === todayS ? 'Bugun' : (it.tx_date || '');
+          const who = it.author_name && Number(state.data?.active_team_id || 0) > 0 ? `👤 ${it.author_name} · ` : '';
+          const src = it.payment_source ? `${it.payment_source} · ` : '';
+          const sub = `${who}${src}${dayLbl} ${it.time_str || ''}`.trim();
+          return `
+            <div class="det-row" onclick="openEditTxModal(${it.id})">
+              <div class="det-l">
+                <div class="det-ic">${esc(it.cat_icon || '📦')}</div>
+                <div style="min-width:0;">
+                  <div class="det-name">${esc(it.description || it.cat_label)}</div>
+                  <div class="det-sub">${esc(sub)}</div>
+                </div>
+              </div>
+              <div class="det-val mono" style="color:${isInc ? 'var(--green)' : 'var(--red)'};">${isInc ? '+' : '-'}${esc(fmtMoney(it.amount_uzs))}</div>
+            </div>`;
+        }).join('')}`;
     }
     function toggleHlCat(key) {
       haptic('light');
-      state.hlCat = state.hlCat === key ? null : key;
+      state.hlCat = (!key || state.hlCat === key) ? null : key;
       renderDonut();
+    }
+
+    /* ==================== TEAM / FAMILY RENDERING & ACTIONS ==================== */
+    function renderTeamScopeBar() {
+      const bar = document.getElementById('team-scope-bar');
+      const teams = state.data?.teams || [];
+      if (!teams.length) { bar.classList.add('hidden'); return; }
+      const actId = Number(state.data?.active_team_id || 0);
+      let html = `<button class="chip ${actId === 0 ? 'active' : ''}" onclick="switchTeamAction(0)">👤 Shaxsiy</button>`;
+      teams.forEach(t => {
+        html += `<button class="chip ${actId === Number(t.id) ? 'active' : ''}" onclick="switchTeamAction(${t.id})">👥 ${esc(t.name)} (${t.members_count})</button>`;
+      });
+      bar.innerHTML = html;
+      bar.classList.remove('hidden');
+    }
+    function renderTeamMembers() {
+      const stats = state.data?.team_member_stats || [];
+      const box = document.getElementById('team-members-list');
+      document.getElementById('tm-title').innerText = `👥 ${state.data?.active_team?.name || 'Jamoa'} (${stats.length} kishi)`;
+      if (!stats.length) { box.innerHTML = '<div class="empty">Hali ma\'lumot yo\'q</div>'; return; }
+      box.innerHTML = stats.map(m => `
+        <div class="det-row" style="cursor:default;">
+          <div class="det-l">
+            <div class="det-ic">${m.role === 'owner' ? '👑' : '👤'}</div>
+            <div style="min-width:0;">
+              <div class="det-name">${esc(m.full_name)}</div>
+              <div class="det-sub">${m.tx_count} ta amal</div>
+            </div>
+          </div>
+          <div class="det-val mono">
+            <div style="color:var(--green);font-size:11.5px;">+${esc(fmtMoney(m.income_uzs))}</div>
+            <div style="color:var(--red);font-size:11.5px;">-${esc(fmtMoney(m.expense_uzs))}</div>
+          </div>
+        </div>`).join('');
+    }
+    function renderTeamsTab() {
+      const box = document.getElementById('teams-list');
+      const teams = state.data?.teams || [];
+      const actId = Number(state.data?.active_team_id || 0);
+      if (!teams.length) {
+        box.innerHTML = '<div class="empty" style="padding:10px 0;">Oilangiz yoki sheriklaringiz bilan umumiy byudjet yuriting — "+ Jamoa" tugmasini bosing!</div>';
+        return;
+      }
+      box.innerHTML = teams.map(t => {
+        const isAct = actId === Number(t.id);
+        return `
+          <div class="item-card" style="padding:11px;margin-bottom:8px;">
+            <div class="item-top">
+              <div>
+                <div style="font-weight:800;font-size:14px;">👥 ${esc(t.name)} ${isAct ? '<span class="badge green">Faol</span>' : ''}</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">${t.members_count} ta a'zo · Kod: <b class="mono">${esc(t.invite_code)}</b></div>
+              </div>
+            </div>
+            <div class="item-actions" style="margin-top:8px;">
+              <button class="sm-btn ${isAct ? '' : 'ok'}" onclick="switchTeamAction(${isAct ? 0 : t.id})">${isAct ? '👤 Shaxsiyga o\'tish' : '✅ Kirish'}</button>
+              <button class="sm-btn pri" onclick="shareTeamInvite('${esc(t.invite_code)}', '${esc(t.name)}')">📤 Taklif</button>
+              <button class="sm-btn del" onclick="leaveTeamAction(${t.id})">🚪</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    function openTeamModal() {
+      document.getElementById('mt-name').value = '';
+      document.getElementById('mt-code').value = '';
+      document.getElementById('modal-team').classList.remove('hidden');
+    }
+    async function createTeamAction() {
+      const name = document.getElementById('mt-name').value.trim();
+      if (name.length < 2) { showToast('Jamoa nomini kiriting'); return; }
+      try {
+        await apiCall('/api/team_create', 'POST', { name });
+        haptic('success'); closeModal('modal-team'); showToast('Jamoa yaratildi 👥'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function joinTeamAction() {
+      const code = document.getElementById('mt-code').value.trim();
+      if (!code) { showToast('Taklif kodini kiriting'); return; }
+      try {
+        await apiCall('/api/team_join', 'POST', { invite_code: code });
+        haptic('success'); closeModal('modal-team'); showToast('Jamoaga qo\'shildingiz 🎉'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    async function switchTeamAction(tid) {
+      try {
+        await apiCall('/api/team_switch', 'POST', { team_id: tid });
+        haptic('light');
+        state.hlCat = null;
+        await loadDashboard(false);
+        showToast(tid > 0 ? 'Jamoa hisobiga o\'tildi 👥' : 'Shaxsiy hisobga o\'tildi 👤');
+      } catch (e) { showToast(e.message); }
+    }
+    async function leaveTeamAction(tid) {
+      try {
+        await apiCall('/api/team_leave', 'POST', { team_id: tid });
+        haptic('medium'); showToast('Jamoadan chiqdingiz'); await loadDashboard(false);
+      } catch (e) { showToast(e.message); }
+    }
+    function shareTeamInvite(code, name) {
+      const bot = state.data?.bot_username || 'HisobchiAgentRobot';
+      const link = `https://t.me/${bot}?start=team_${code}`;
+      const txt = `"${name}" umumiy hisob-kitob jamoasiga qo'shiling!`;
+      const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(txt)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+    }
+    function shareActiveTeamInvite() {
+      const t = state.data?.active_team;
+      if (t) shareTeamInvite(t.invite_code, t.name);
     }
 
     function renderTrend() {
@@ -1824,6 +2169,7 @@
       document.getElementById('mw-icon').value = w ? (w.icon || '💳') : '💳';
       document.getElementById('mw-cur').value = w ? (w.currency || 'UZS') : 'UZS';
       document.getElementById('mw-init').value = w ? String(w.initial_balance || 0) : '0';
+      document.getElementById('mw-last4').value = w ? (w.card_last4 || '') : '';
       document.getElementById('mw-del-btn').classList.toggle('hidden', !w || Boolean(w.is_default));
       document.getElementById('modal-wallet').classList.remove('hidden');
     }
@@ -1835,6 +2181,7 @@
           icon: document.getElementById('mw-icon').value,
           currency: document.getElementById('mw-cur').value,
           initial_balance: Number(document.getElementById('mw-init').value || 0),
+          card_last4: document.getElementById('mw-last4').value.trim(),
         });
         haptic('success'); closeModal('modal-wallet'); showToast('Hamyon saqlandi ✅'); await loadDashboard(false);
       } catch (e) { showToast(e.message); }
