@@ -5,44 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Xarajat</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- ==================== MODAL: TEAM CREATE / JOIN ==================== -->
-  <div id="modal-team" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-team')">
-    <div class="modal-sheet">
-      <div class="handle"></div>
-      <div class="modal-hdr">
-        <div class="modal-title">👥 Jamoa / Oila hisobi</div>
-        <button class="icon-btn" onclick="closeModal('modal-team')">✕</button>
-      </div>
-      <label class="lbl">Yangi jamoa yaratish</label>
-      <div style="display:flex;gap:8px;">
-        <input id="mt-name" class="inp" type="text" maxlength="40" placeholder="Masalan: Oilaviy byudjet, Do'kon" />
-        <button class="btn btn-pri" style="width:auto;padding:0 16px;" onclick="createTeamAction()">Yaratish</button>
-      </div>
-      <div style="text-align:center;color:var(--muted);font-size:11.5px;font-weight:700;margin:14px 0 6px;">— YOKI —</div>
-      <label class="lbl">Taklif kodi bilan qo'shilish</label>
-      <div style="display:flex;gap:8px;">
-        <input id="mt-code" class="inp mono" type="text" maxlength="16" placeholder="Masalan: A1B2C3D4" />
-        <button class="btn btn-green" style="width:auto;padding:0 16px;" onclick="joinTeamAction()">Qo'shilish</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: CUSTOM CATEGORY ==================== -->
-  <div id="modal-cat" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-cat')">
-    <div class="modal-sheet">
-      <div class="handle"></div>
-      <div class="modal-hdr">
-        <div class="modal-title">🏷 Yangi kategoriya</div>
-        <button class="icon-btn" onclick="closeModal('modal-cat')">✕</button>
-      </div>
-      <label class="lbl">Ikonka tanlang</label>
-      <div id="mcat-emojis" class="emoji-grid"></div>
-      <label class="lbl">Kategoriya nomi</label>
-      <input id="mcat-name" class="inp" type="text" maxlength="28" placeholder="Masalan: Benzin, Bolalar, Sport..." />
-      <button class="btn btn-pri" style="margin-top:14px;" onclick="saveCustomCategory()">✅ Qo'shish</button>
-    </div>
-  </div>
-
   <script>
     (function () {
       try {
@@ -56,176 +18,196 @@
   </script>
   <style>
     :root {
-      /* APPLE PORCELAIN LIGHT */
-      --bg: #f1f5fa;
-      --bg-grad: radial-gradient(ellipse 100% 42% at 50% -10%, rgba(99, 102, 241, 0.12), transparent 65%), #f1f5fa;
+      /* XARAJAT CERAMIC MINIMAL LIGHT */
+      --bg: #f6f8fa;
+      --bg-grad: radial-gradient(ellipse 95% 36% at 50% -10%, rgba(16, 185, 129, 0.10), transparent 64%), #f6f8fa;
       --surface: #ffffff;
-      --surface-2: #edf2f8;
-      --surface-glass: rgba(255, 255, 255, 0.88);
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
-      --text: #0f172a;
+      --surface-2: #f0f3f7;
+      --surface-glass: rgba(246, 248, 250, 0.86);
+      --border: rgba(15, 23, 42, 0.065);
+      --border-strong: rgba(15, 23, 42, 0.12);
+      --text: #0b1220;
       --muted: #64748b;
-      --accent: #4f46e5;
-      --accent-2: #6366f1;
-      --accent-soft: rgba(79, 70, 229, 0.12);
+      --accent: #059669;
+      --accent-2: #10b981;
+      --accent-soft: rgba(5, 150, 105, 0.11);
       --green: #059669;
-      --green-soft: rgba(16, 185, 129, 0.13);
+      --green-soft: rgba(16, 185, 129, 0.12);
       --red: #e11d48;
-      --red-soft: rgba(244, 63, 94, 0.12);
+      --red-soft: rgba(225, 29, 72, 0.10);
       --amber: #d97706;
-      --amber-soft: rgba(245, 158, 11, 0.15);
-      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
-      --nav-bg: rgba(255, 255, 255, 0.94);
+      --amber-soft: rgba(245, 158, 11, 0.13);
+      --shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --nav-bg: rgba(255, 255, 255, 0.92);
     }
 
     html.dark {
-      /* COPILOT OBSIDIAN DARK */
-      --bg: #070b14;
+      /* XARAJAT OBSIDIAN MINIMAL DARK */
+      --bg: #080c14;
       --bg-grad:
-        radial-gradient(ellipse 95% 40% at 50% -10%, rgba(99, 102, 241, 0.22), transparent 64%),
-        radial-gradient(ellipse 70% 35% at 90% 15%, rgba(16, 185, 129, 0.11), transparent 60%),
-        #070b14;
-      --surface: #111827;
-      --surface-2: #192234;
-      --surface-glass: rgba(13, 19, 34, 0.88);
-      --border: rgba(148, 163, 184, 0.13);
-      --border-strong: rgba(148, 163, 184, 0.24);
+        radial-gradient(ellipse 95% 38% at 50% -12%, rgba(16, 185, 129, 0.16), transparent 62%),
+        radial-gradient(ellipse 65% 30% at 92% 14%, rgba(14, 165, 233, 0.08), transparent 58%),
+        #080c14;
+      --surface: #111723;
+      --surface-2: #182132;
+      --surface-glass: rgba(8, 12, 20, 0.84);
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.14);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #818cf8;
-      --accent-2: #6366f1;
-      --accent-soft: rgba(129, 140, 248, 0.16);
+      --muted: #8b9bb4;
+      --accent: #10b981;
+      --accent-2: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.15);
       --green: #34d399;
-      --green-soft: rgba(16, 185, 129, 0.16);
+      --green-soft: rgba(16, 185, 129, 0.15);
       --red: #fb7185;
-      --red-soft: rgba(244, 63, 94, 0.16);
+      --red-soft: rgba(244, 63, 94, 0.15);
       --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.16);
-      --shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65);
-      --nav-bg: rgba(11, 16, 29, 0.94);
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+      --nav-bg: rgba(11, 16, 26, 0.92);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; max-width: 100%; overflow-x: hidden; touch-action: pan-y; }
     body {
       margin: 0;
-      padding: 0 0 calc(96px + env(safe-area-inset-bottom)) 0;
+      padding: 0 0 calc(102px + env(safe-area-inset-bottom)) 0;
       background-color: var(--bg);
       background-image: var(--bg-grad);
       background-attachment: fixed;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       font-size: 14px;
-      line-height: 1.42;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
       user-select: none;
       -webkit-user-select: none;
     }
     button, input, select { font-family: inherit; color: inherit; }
     .hidden { display: none !important; }
-    .container { width: 100%; max-width: 500px; margin: 0 auto; padding: 12px 14px 0; }
+    .container { width: 100%; max-width: 492px; margin: 0 auto; padding: 14px 14px 0; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
 
-    /* ==================== TOPBAR ==================== */
+    /* ==================== MINIMALIST TOPBAR ==================== */
     .topbar {
       position: sticky; top: 0; z-index: 40;
       background: var(--surface-glass);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 500px; margin: 0 auto;
+      max-width: 492px; margin: 0 auto;
       padding: max(10px, env(safe-area-inset-top)) 14px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-mark {
       width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
-      background: linear-gradient(135deg, #6366f1 0%, #10b981 100%);
-      display: flex; align-items: center; justify-content: center; font-size: 17px;
-      box-shadow: 0 6px 16px -4px rgba(99, 102, 241, 0.55);
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px -5px rgba(16, 185, 129, 0.55);
     }
-    .brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 1px; }
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .streak-pill {
       display: inline-flex; align-items: center; gap: 3px;
-      height: 31px; padding: 0 9px; border-radius: 999px;
-      background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.35);
+      height: 32px; padding: 0 9px; border-radius: 999px;
+      background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.28);
       color: var(--amber); font-size: 11.5px; font-weight: 800;
     }
     .cur-pill {
-      height: 31px; padding: 0 10px; border-radius: 999px; cursor: pointer;
-      background: var(--surface-2); border: 1px solid var(--border-strong);
+      height: 32px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border-strong);
       font-size: 11.5px; font-weight: 800; color: var(--text);
-    }
-    .icon-btn {
-      width: 31px; height: 31px; border-radius: 50%; cursor: pointer;
-      background: var(--surface-2); border: 1px solid var(--border);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
       transition: transform 0.12s ease;
     }
-    .icon-btn:active { transform: scale(0.92); }
+    .cur-pill:active { transform: scale(0.94); }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.14s ease, border-color 0.15s;
+    }
+    .icon-btn:active { transform: scale(0.91); }
 
-    /* ==================== CARDS & HERO ==================== */
+    /* ==================== CARDS, HERO & QUICK ACTIONS ==================== */
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 15px; margin-bottom: 12px;
+      border-radius: 22px; padding: 16px; margin-bottom: 13px;
       box-shadow: var(--shadow);
     }
     .sec-hdr {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 11px;
+      margin-bottom: 12px;
     }
-    .sec-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+    .sec-title { font-size: 14px; font-weight: 800; letter-spacing: -0.015em; color: var(--text); }
     .sec-link {
       border: none; background: var(--accent-soft); color: var(--accent);
-      font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+      font-size: 11.5px; font-weight: 800; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+      transition: transform 0.12s;
     }
+    .sec-link:active { transform: scale(0.95); }
 
     .hero-card {
-      position: relative; overflow: hidden; border-radius: 24px; padding: 18px 18px 16px;
-      margin-bottom: 12px; color: #ffffff;
+      position: relative; overflow: hidden; border-radius: 26px; padding: 20px 18px 18px;
+      margin-bottom: 11px; color: #ffffff;
       background:
-        radial-gradient(ellipse 90% 65% at 92% 10%, rgba(16, 185, 129, 0.36), transparent 60%),
-        radial-gradient(ellipse 75% 60% at 8% 95%, rgba(99, 102, 241, 0.38), transparent 62%),
-        linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #064e3b 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.55);
+        radial-gradient(ellipse 85% 65% at 95% 0%, rgba(16, 185, 129, 0.34), transparent 58%),
+        radial-gradient(ellipse 70% 55% at 5% 100%, rgba(14, 165, 233, 0.18), transparent 60%),
+        linear-gradient(145deg, #0b1322 0%, #0f1d2e 55%, #072922 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 18px 38px -14px rgba(4, 12, 24, 0.52);
     }
     .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .hero-lbl { font-size: 11.5px; font-weight: 700; color: rgba(226, 232, 240, 0.78); letter-spacing: 0.03em; text-transform: uppercase; }
+    .hero-lbl { font-size: 11px; font-weight: 700; color: rgba(226, 232, 240, 0.72); letter-spacing: 0.05em; text-transform: uppercase; }
     .cmp-badge {
       font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.24); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(16, 185, 129, 0.22); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.32);
     }
-    .cmp-badge.up { background: rgba(244, 63, 94, 0.24); color: #fecdd3; border-color: rgba(251, 113, 133, 0.35); }
+    .cmp-badge.up { background: rgba(244, 63, 94, 0.22); color: #fecdd3; border-color: rgba(251, 113, 133, 0.32); }
     .hero-bal {
-      font-size: clamp(26px, 7.2vw, 33px); font-weight: 900; letter-spacing: -0.025em;
-      line-height: 1.15; margin-bottom: 14px;
+      font-size: clamp(28px, 7.6vw, 35px); font-weight: 900; letter-spacing: -0.03em;
+      line-height: 1.12; margin-bottom: 16px;
     }
     .hero-bal.neg { color: #fda4af; }
-    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .hero-stat {
-      background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: 14px; padding: 9px 11px; backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 15px; padding: 10px 12px; backdrop-filter: blur(8px);
     }
-    .hero-stat-lbl { font-size: 10.5px; color: rgba(226, 232, 240, 0.76); font-weight: 700; }
-    .hero-stat-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .hero-stat-lbl { font-size: 10.5px; color: rgba(226, 232, 240, 0.72); font-weight: 700; }
+    .hero-stat-val { font-size: 14.5px; font-weight: 800; margin-top: 3px; }
     .hero-stat-val.in { color: #6ee7b7; }
     .hero-stat-val.out { color: #fda4af; }
     .hero-safe {
-      margin-top: 10px; padding: 9px 11px; border-radius: 13px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-top: 11px; padding: 9px 12px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.09);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       font-size: 11.5px;
     }
-    .hero-safe-l { color: rgba(226, 232, 240, 0.88); font-weight: 700; }
+    .hero-safe-l { color: rgba(226, 232, 240, 0.84); font-weight: 700; }
     .hero-safe-v { color: #fde68a; font-weight: 900; }
-    .hero-safe-f { font-size: 10.5px; color: rgba(226, 232, 240, 0.74); font-weight: 700; }
+    .hero-safe-f { font-size: 10.5px; color: rgba(226, 232, 240, 0.70); font-weight: 700; }
     .hero-safe-f.warn { color: #fda4af; }
+
+    /* 3 Quick Actions directly under Hero (Revolut / Apple Wallet rhythm) */
+    .qa-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .qa-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      height: 44px; border-radius: 15px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+      box-shadow: var(--shadow); transition: transform 0.13s ease, border-color 0.15s;
+    }
+    .qa-btn:active { transform: scale(0.96); }
+    .qa-btn.out { color: var(--red); border-color: rgba(225, 29, 72, 0.22); background: var(--red-soft); }
+    .qa-btn.in { color: var(--green); border-color: rgba(16, 185, 129, 0.26); background: var(--green-soft); }
+    .qa-btn.tr { color: var(--text); }
 
     /* ==================== FINANCIAL CALENDAR (CLEAN 7-COL GRID) ==================== */
     .seg-2 {
@@ -374,9 +356,10 @@
 
     /* ==================== AI COACH CARD ==================== */
     .ai-card {
-      background: linear-gradient(145deg, rgba(99, 102, 241, 0.14), rgba(16, 185, 129, 0.10));
-      border: 1px solid rgba(129, 140, 248, 0.32);
-      border-radius: 20px; padding: 15px; margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      border-radius: 22px; padding: 15px 16px; margin-bottom: 13px;
+      box-shadow: var(--shadow);
     }
     .ai-body { font-size: 13px; line-height: 1.55; color: var(--text); margin-top: 8px; }
     .ai-body b { color: var(--accent); }
@@ -455,8 +438,8 @@
       transition: transform 0.12s ease, opacity 0.15s;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-pri { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #ffffff; box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.55); }
-    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.5); }
+    .btn-pri { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.48); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.48); }
     .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
     .btn-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.3); }
 
@@ -510,32 +493,34 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
       background: var(--nav-bg);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
       border-top: 1px solid var(--border);
-      padding: 6px 10px max(12px, env(safe-area-inset-bottom));
+      padding: 7px 10px max(12px, env(safe-area-inset-bottom));
     }
     .bottom-nav-inner {
-      max-width: 500px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr; align-items: center; gap: 2px;
+      max-width: 492px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr; align-items: center; gap: 4px;
     }
     .nav-btn {
       border: none; background: transparent; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 5px 2px; border-radius: 12px; cursor: pointer; font-size: 10.5px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 4px; border-radius: 13px; cursor: pointer; font-size: 10.5px; font-weight: 700;
+      transition: color 0.15s, background 0.15s, transform 0.12s;
     }
-    .nav-btn .ic { font-size: 18px; line-height: 1.1; }
-    .nav-btn.active { color: var(--accent); }
-    .fab-wrap { display: flex; justify-content: center; margin-top: -22px; }
+    .nav-btn:active { transform: scale(0.93); }
+    .nav-btn .ic { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+    .fab-wrap { display: flex; justify-content: center; margin-top: -20px; }
     .fab-btn {
-      width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--bg); cursor: pointer;
-      background: linear-gradient(135deg, #4f46e5 0%, #10b981 100%);
-      color: #ffffff; font-size: 28px; font-weight: 700; line-height: 1;
+      width: 54px; height: 54px; border-radius: 18px; border: 3px solid var(--bg); cursor: pointer;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 26px -4px rgba(79, 70, 229, 0.65);
+      box-shadow: 0 10px 26px -5px rgba(16, 185, 129, 0.58);
       transition: transform 0.14s ease;
     }
-    .fab-btn:active { transform: scale(0.92); }
+    .fab-btn:active { transform: scale(0.91); }
 
     /* ==================== MODALS & TOAST ==================== */
     .modal-bg {
@@ -572,22 +557,26 @@
 <body>
   <div id="toast" class="hidden"></div>
 
-  <!-- Sticky Glass Topbar -->
+  <!-- Sticky Minimalist Topbar -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-mark">💎</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
+        </div>
         <div>
           <div id="brand-name" class="brand-title">Xarajat</div>
-          <div id="hdr-rate" class="brand-sub">1$ = 12,186 so'm</div>
+          <div id="hdr-rate" class="brand-sub">1$ = 12,250 so'm</div>
         </div>
       </div>
       <div class="top-actions">
         <div id="streak-pill" class="streak-pill hidden">🔥 0</div>
         <button id="cur-btn" class="cur-pill" onclick="toggleCurrency()">UZS</button>
-        <button id="priv-btn" class="icon-btn" onclick="togglePrivacy()" aria-label="Balansni yashirish">👁</button>
-        <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" aria-label="Rejim">☀️</button>
-        <button class="icon-btn" onclick="loadDashboard(true)" aria-label="Yangilash">🔄</button>
+        <button id="priv-btn" class="icon-btn" onclick="togglePrivacy()" aria-label="Balansni yashirish"></button>
+        <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" aria-label="Rejim"></button>
+        <button class="icon-btn" onclick="loadDashboard(true)" aria-label="Yangilash">
+          <svg id="ref-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -601,31 +590,47 @@
       <!-- Hero Net Worth Card -->
       <div class="hero-card">
         <div class="hero-top">
-          <span id="hero-lbl" class="hero-lbl">Umumiy kapital</span>
+          <span id="hero-lbl" class="hero-lbl">Umumiy balans</span>
           <span id="cmp-badge" class="cmp-badge hidden"></span>
         </div>
         <div id="hero-bal" class="hero-bal mono">0 so'm</div>
         <div class="hero-grid">
           <div class="hero-stat">
-            <div class="hero-stat-lbl" id="hero-in-lbl">📥 Shu oy kirim</div>
+            <div class="hero-stat-lbl" id="hero-in-lbl">Shu oy kirim</div>
             <div id="hero-in" class="hero-stat-val in mono">+0</div>
           </div>
           <div class="hero-stat">
-            <div class="hero-stat-lbl" id="hero-out-lbl">📤 Shu oy chiqim</div>
+            <div class="hero-stat-lbl" id="hero-out-lbl">Shu oy chiqim</div>
             <div id="hero-out" class="hero-stat-val out mono">-0</div>
           </div>
         </div>
         <div id="hero-safe" class="hero-safe hidden">
-          <span class="hero-safe-l">💡 Bugungi erkin limit: <span id="hero-safe-val" class="hero-safe-v mono">0</span></span>
+          <span class="hero-safe-l">Bugungi erkin limit: <span id="hero-safe-val" class="hero-safe-v mono">0</span></span>
           <span id="hero-forecast" class="hero-safe-f mono"></span>
         </div>
       </div>
 
+      <!-- 3 Clean Quick Action Buttons -->
+      <div class="qa-row">
+        <button class="qa-btn out" onclick="openQuickAdd('EXPENSE')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+          <span>Chiqim</span>
+        </button>
+        <button class="qa-btn in" onclick="openQuickAdd('INCOME')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          <span>Kirim</span>
+        </button>
+        <button class="qa-btn tr" onclick="openQuickAdd('TRANSFER')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>O'tkazma</span>
+        </button>
+      </div>
+
       <!-- Wallets Horizontal Carousel (Personal mode) -->
       <div id="wallets-section">
-        <div class="sec-hdr" style="margin-bottom:6px;">
-          <span class="sec-title">💳 Kartalar va hamyonlar</span>
-          <button class="sec-link" onclick="openQuickAdd('TRANSFER')">🔁 O'tkazma</button>
+        <div class="sec-hdr" style="margin-bottom:8px;">
+          <span class="sec-title">Kartalar va hamyonlar</span>
+          <button class="sec-link" onclick="openWalletModal()">+ Karta</button>
         </div>
         <div id="wallets-strip" class="wallets-scroll"></div>
       </div>
@@ -662,29 +667,20 @@
       <!-- 14-Day Cashflow Bar Chart -->
       <div class="card">
         <div class="sec-hdr">
-          <span class="sec-title">📈 Oxirgi 14 kun oqimi</span>
+          <span class="sec-title">Oxirgi 14 kun oqimi</span>
           <span style="font-size:11px;color:var(--muted);font-weight:700;"><span style="color:var(--green);">■</span> Kirim &nbsp;<span style="color:var(--red);">■</span> Chiqim</span>
         </div>
         <div id="trend-bars" class="trend-bars"></div>
       </div>
 
-      <!-- Monthly Budgets (CoinKeeper) -->
-      <div class="card">
-        <div class="sec-hdr">
-          <span class="sec-title">🎯 Oylik byudjet limitlari</span>
-          <button class="sec-link" onclick="openBudgetModal()">+ Limit</button>
-        </div>
-        <div id="budgets-list"></div>
-      </div>
-
       <!-- AI Financial Coach Card -->
       <div class="ai-card">
-        <div class="sec-hdr" style="margin-bottom:4px;">
-          <span class="sec-title">🧠 Shaxsiy AI Maslahatchi</span>
-          <button id="ai-btn" class="sec-link" onclick="fetchAiInsight()">✨ Tahlil olish</button>
+        <div class="sec-hdr" style="margin-bottom:2px;">
+          <span class="sec-title">✨ Shaxsiy AI Maslahatchi</span>
+          <button id="ai-btn" class="sec-link" onclick="fetchAiInsight()">Tahlil olish</button>
         </div>
         <div id="ai-body" class="ai-body" style="color:var(--muted);">
-          Xarajatlaringiz, byudjet va tejash imkoniyatlari bo'yicha shaxsiy AI tahlil olish uchun tugmani bosing.
+          Xarajatlaringiz va tejash imkoniyatlari bo'yicha qisqa AI tahlil olish uchun tugmani bosing.
         </div>
       </div>
     </section>
@@ -735,12 +731,21 @@
       <div id="debts-list"></div>
     </section>
 
-    <!-- ==================== 4. REJA (KOPILKA + DOIMIY + SOZLAMALAR) ==================== -->
+    <!-- ==================== 4. REJA (BYUDJET + KOPILKA + DOIMIY + JAMOA + SOZLAMALAR) ==================== -->
     <section id="view-plan" class="hidden">
+      <!-- Monthly Budgets -->
+      <div class="card">
+        <div class="sec-hdr">
+          <span class="sec-title">Oylik byudjet limitlari</span>
+          <button class="sec-link" onclick="openBudgetModal()">+ Limit</button>
+        </div>
+        <div id="budgets-list"></div>
+      </div>
+
       <!-- Kopilka -->
       <div class="card">
         <div class="sec-hdr">
-          <span class="sec-title">🏦 Kopilka (Jamg'arma)</span>
+          <span class="sec-title">Kopilka (Jamg'arma)</span>
           <button class="sec-link" onclick="openGoalModal()">+ Maqsad</button>
         </div>
         <div id="goals-list"></div>
@@ -792,16 +797,30 @@
     </section>
   </main>
 
-  <!-- Bottom Navigation with Center + FAB -->
+  <!-- Minimalist Vector Bottom Navigation with Center + FAB -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
-      <button id="nav-dashboard" class="nav-btn active" onclick="switchTab('dashboard')"><span class="ic">📊</span><span>Asosiy</span></button>
-      <button id="nav-history" class="nav-btn" onclick="switchTab('history')"><span class="ic">📋</span><span>Tarix</span></button>
+      <button id="nav-dashboard" class="nav-btn active" onclick="switchTab('dashboard')">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg></span>
+        <span>Asosiy</span>
+      </button>
+      <button id="nav-history" class="nav-btn" onclick="switchTab('history')">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg></span>
+        <span>Tarix</span>
+      </button>
       <div class="fab-wrap">
-        <button class="fab-btn" onclick="openQuickAdd('EXPENSE')" aria-label="Qo'shish">+</button>
+        <button class="fab-btn" onclick="openQuickAdd('EXPENSE')" aria-label="Qo'shish">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
       </div>
-      <button id="nav-debts" class="nav-btn" onclick="switchTab('debts')"><span class="ic">🤝</span><span>Qarzlar</span></button>
-      <button id="nav-plan" class="nav-btn" onclick="switchTab('plan')"><span class="ic">💎</span><span>Reja</span></button>
+      <button id="nav-debts" class="nav-btn" onclick="switchTab('debts')">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span>Qarzlar</span>
+      </button>
+      <button id="nav-plan" class="nav-btn" onclick="switchTab('plan')">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>
+        <span>Reja</span>
+      </button>
     </div>
   </nav>
 
@@ -1150,14 +1169,19 @@
       }
       return Math.round(Number(w.balance_native || 0)).toLocaleString('uz-UZ') + " so'm";
     }
+    const SVG_EYE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const SVG_EYE_OFF = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    const SVG_SUN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>';
+    const SVG_MOON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
     function togglePrivacy() {
       state.hideBalances = !state.hideBalances;
       localStorage.setItem('hisobchi_hide_bal', state.hideBalances ? '1' : '0');
       haptic('light');
       const pb = document.getElementById('priv-btn');
-      if (pb) pb.innerText = state.hideBalances ? '🙈' : '👁';
+      if (pb) pb.innerHTML = state.hideBalances ? SVG_EYE_OFF : SVG_EYE;
       renderAll();
-      showToast(state.hideBalances ? 'Summalar yashirildi 🙈' : 'Summalar ko\'rsatildi 👁');
+      showToast(state.hideBalances ? 'Summalar yashirildi' : 'Summalar ko\'rsatildi');
     }
 
     /* ==================== THEME ==================== */
@@ -1165,10 +1189,12 @@
     function applyTheme() {
       document.documentElement.classList.toggle('dark', isDark);
       const btn = document.getElementById('theme-btn');
-      if (btn) btn.innerText = isDark ? '☀️' : '🌙';
+      if (btn) btn.innerHTML = isDark ? SVG_SUN : SVG_MOON;
+      const pb = document.getElementById('priv-btn');
+      if (pb) pb.innerHTML = state.hideBalances ? SVG_EYE_OFF : SVG_EYE;
       try {
-        if (tg?.setHeaderColor) tg.setHeaderColor(isDark ? '#070b14' : '#f1f5fa');
-        if (tg?.setBackgroundColor) tg.setBackgroundColor(isDark ? '#070b14' : '#f1f5fa');
+        if (tg?.setHeaderColor) tg.setHeaderColor(isDark ? '#080c14' : '#f6f8fa');
+        if (tg?.setBackgroundColor) tg.setBackgroundColor(isDark ? '#080c14' : '#f6f8fa');
       } catch (e) {}
     }
     function toggleTheme() {
@@ -1238,7 +1264,11 @@
 
     /* ==================== LOAD & RENDER DASHBOARD ==================== */
     async function loadDashboard(manual = false) {
-      if (manual) haptic('light');
+      if (manual) {
+        haptic('light');
+        const svg = document.getElementById('ref-svg');
+        if (svg) { svg.style.transition = 'transform 0.45s'; svg.style.transform = 'rotate(360deg)'; setTimeout(() => { svg.style.transform = ''; }, 470); }
+      }
       try {
         const d = await apiCall(`/api/dashboard?period=${state.period}&_t=${Date.now()}`);
         state.data = d;
@@ -1253,7 +1283,7 @@
       const d = state.data;
       if (!d) return;
       const pb = document.getElementById('priv-btn');
-      if (pb) pb.innerText = state.hideBalances ? '🙈' : '👁';
+      if (pb) pb.innerHTML = state.hideBalances ? SVG_EYE_OFF : SVG_EYE;
       document.getElementById('brand-name').innerText = d.brand_name || 'Xarajat';
       document.getElementById('hdr-rate').innerText = `1$ = ${Math.round(Number(d.usd_rate || 12186)).toLocaleString('uz-UZ')} so'm`;
       document.getElementById('cur-btn').innerText = d.display_currency === 'USD' ? '$ USD' : 'UZS';
@@ -1272,7 +1302,7 @@
 
       // Hero & Scope
       const isTeam = Number(d.active_team_id || 0) > 0 && Boolean(d.active_team);
-      document.getElementById('hero-lbl').innerText = isTeam ? `👥 ${d.active_team.name}` : 'Umumiy kapital';
+      document.getElementById('hero-lbl').innerText = isTeam ? `👥 ${d.active_team.name}` : 'Umumiy balans';
       document.getElementById('wallets-section').classList.toggle('hidden', isTeam);
       document.getElementById('team-members-card').classList.toggle('hidden', !isTeam);
       renderTeamScopeBar();
@@ -1284,8 +1314,8 @@
       hb.classList.toggle('neg', balUzs < 0);
 
       const perLbl = state.period === 'day' ? 'Bugungi' : (state.period === 'week' ? '7 kunlik' : 'Shu oy');
-      document.getElementById('hero-in-lbl').innerText = `📥 ${perLbl} kirim`;
-      document.getElementById('hero-out-lbl').innerText = `📤 ${perLbl} chiqim`;
+      document.getElementById('hero-in-lbl').innerText = `${perLbl} kirim`;
+      document.getElementById('hero-out-lbl').innerText = `${perLbl} chiqim`;
       document.getElementById('hero-in').innerText = '+' + fmtMoney(d.report?.income_uzs || 0);
       document.getElementById('hero-out').innerText = '-' + fmtMoney(d.report?.expense_uzs || 0);
 
