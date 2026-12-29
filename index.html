@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Hisobchi AI</title>
+  <title>Xarajat</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- ==================== MODAL: TEAM CREATE / JOIN ==================== -->
   <div id="modal-team" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-team')">
@@ -578,7 +578,7 @@
       <div class="brand">
         <div class="brand-mark">💎</div>
         <div>
-          <div id="brand-name" class="brand-title">Hisobchi AI</div>
+          <div id="brand-name" class="brand-title">Xarajat</div>
           <div id="hdr-rate" class="brand-sub">1$ = 12,186 so'm</div>
         </div>
       </div>
@@ -1179,6 +1179,7 @@
     }
 
     /* ==================== API AUTH & URL RESOLUTION ==================== */
+    const DEFAULT_DIRECT_API_URL = 'https://hisobla.167-172-43-121.sslip.io';
     function sanitizeApiUrl(raw) {
       if (!raw || typeof raw !== 'string') return '';
       let v = raw.trim();
@@ -1186,33 +1187,41 @@
       try {
         const u = new URL(v);
         if (u.protocol !== 'https:') return '';
-        if (!/^[a-z0-9-]+\.trycloudflare\.com$/.test((u.hostname || '').toLowerCase())) return '';
+        const host = (u.hostname || '').toLowerCase();
+        if (host !== 'hisobla.167-172-43-121.sslip.io' && !/^[a-z0-9-]+\.trycloudflare\.com$/.test(host)) return '';
         return `${u.protocol}//${u.host}`;
       } catch (e) { return ''; }
     }
+    async function _pingApi(url, ms = 2500) {
+      if (!url) return false;
+      try {
+        const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+        const r = await fetch(`${url}/api/ping`, { signal: c.signal, cache: 'no-store' });
+        clearTimeout(t);
+        return r.ok;
+      } catch (e) { return false; }
+    }
     async function ensureApiUrl() {
       state.apiUrl = sanitizeApiUrl(state.apiUrl);
-      if (state.apiUrl) {
-        try {
-          const c = new AbortController(); const t = setTimeout(() => c.abort(), 2500);
-          const r = await fetch(`${state.apiUrl}/api/ping`, { signal: c.signal, cache: 'no-store' });
-          clearTimeout(t);
-          if (r.ok) return state.apiUrl;
-        } catch (e) {}
-      }
+      if (state.apiUrl && await _pingApi(state.apiUrl, 2500)) return state.apiUrl;
       try {
         const r = await fetch(`./api.json?t=${Date.now()}`, { cache: 'no-store' });
         if (r.ok) {
           const d = await r.json();
           const clean = sanitizeApiUrl(d && d.api_url);
-          if (clean) {
+          if (clean && await _pingApi(clean, 2500)) {
             state.apiUrl = clean;
             localStorage.setItem('hisobchi_api_url', clean);
             return clean;
           }
         }
       } catch (e) {}
-      return state.apiUrl;
+      if (await _pingApi(DEFAULT_DIRECT_API_URL, 3000)) {
+        state.apiUrl = DEFAULT_DIRECT_API_URL;
+        localStorage.setItem('hisobchi_api_url', DEFAULT_DIRECT_API_URL);
+        return DEFAULT_DIRECT_API_URL;
+      }
+      return state.apiUrl || DEFAULT_DIRECT_API_URL;
     }
     async function apiCall(path, method = 'GET', body = null) {
       const api = await ensureApiUrl();
@@ -1245,7 +1254,7 @@
       if (!d) return;
       const pb = document.getElementById('priv-btn');
       if (pb) pb.innerText = state.hideBalances ? '🙈' : '👁';
-      document.getElementById('brand-name').innerText = d.brand_name || 'Hisobchi AI';
+      document.getElementById('brand-name').innerText = d.brand_name || 'Xarajat';
       document.getElementById('hdr-rate').innerText = `1$ = ${Math.round(Number(d.usd_rate || 12186)).toLocaleString('uz-UZ')} so'm`;
       document.getElementById('cur-btn').innerText = d.display_currency === 'USD' ? '$ USD' : 'UZS';
       document.getElementById('set-cur-btn').innerText = d.display_currency === 'USD' ? '$ USD' : 'UZS';
@@ -1625,7 +1634,7 @@
       } catch (e) { showToast(e.message); }
     }
     function shareTeamInvite(code, name) {
-      const bot = state.data?.bot_username || 'HisobchiAgentRobot';
+      const bot = state.data?.bot_username || 'HisoblaXarajatBot';
       const link = `https://t.me/${bot}?start=team_${code}`;
       const txt = `"${name}" umumiy hisob-kitob jamoasiga qo'shiling!`;
       const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(txt)}`;
@@ -2036,7 +2045,7 @@
       ctx.strokeRect(28, 28, W - 56, H - 56);
 
       ctx.fillStyle = '#a5b4fc'; ctx.font = '700 24px sans-serif';
-      ctx.fillText('💎 ' + (d.brand_name || 'HISOBCHI AI').toUpperCase(), 64, 92);
+      ctx.fillText('💎 ' + (d.brand_name || 'XARAJAT').toUpperCase(), 64, 92);
       ctx.fillStyle = '#94a3b8'; ctx.font = '600 20px sans-serif';
       ctx.fillText(d.report?.title || 'Oylik Hisobot', 64, 130);
 
@@ -2083,10 +2092,10 @@
 
       // Footer
       ctx.fillStyle = '#64748b'; ctx.font = '600 18px monospace';
-      ctx.fillText(`@HisobchiAgentRobot  ·  ${d.today || ''}`, 64, H - 56);
+      ctx.fillText(`@${d.bot_username || 'HisoblaXarajatBot'}  ·  ${d.today || ''}`, 64, H - 56);
 
       const a = document.createElement('a');
-      a.download = `hisobchi-hisobot-${d.today || 'card'}.png`;
+      a.download = `xarajat-hisobot-${d.today || 'card'}.png`;
       a.href = c.toDataURL('image/png');
       a.click();
       showToast('Hisobot kartasi yuklandi 📥');
