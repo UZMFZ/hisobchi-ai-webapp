@@ -698,6 +698,7 @@
           <button class="chip" data-txf="EXPENSE" onclick="setTxFilter('EXPENSE', this)">📤 Chiqim</button>
           <button class="chip" data-txf="INCOME" onclick="setTxFilter('INCOME', this)">📥 Kirim</button>
           <button class="chip" data-txf="TRANSFER" onclick="setTxFilter('TRANSFER', this)">🔁 O'tkazma</button>
+          <button class="chip" data-txf="DEBT" onclick="setTxFilter('DEBT', this)">🤝 Qarzlar</button>
         </div>
         <div id="history-list"></div>
       </div>
@@ -1725,32 +1726,64 @@
 
     function renderHistory() {
       const box = document.getElementById('history-list');
-      const all = state.data?.transactions || [];
+      const allTx = state.data?.transactions || [];
+      const allDebts = state.data?.debts_history || state.data?.debts || [];
       const q = (document.getElementById('tx-search')?.value || '').trim().toLowerCase();
-      const filtered = all.filter(t => {
-        if (state.txFilter !== 'ALL' && t.tx_type !== state.txFilter) return false;
-        if (q) {
-          const hay = `${t.description || ''} ${t.cat_label || ''} ${t.wallet_name || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-      if (!filtered.length) {
+      const rows = [];
+      if (state.txFilter !== 'DEBT') {
+        allTx.forEach(t => {
+          if (state.txFilter !== 'ALL' && t.tx_type !== state.txFilter) return;
+          if (q) {
+            const hay = `${t.description || ''} ${t.cat_label || ''} ${t.wallet_name || ''}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+          rows.push({ kind: 'tx', dt: t.tx_date || 'Sanasiz', ts: Number(t.created_at || t.id || 0), item: t });
+        });
+      }
+      if (state.txFilter === 'ALL' || state.txFilter === 'DEBT') {
+        allDebts.forEach(d => {
+          if (q) {
+            const hay = `${d.person_name || ''} ${d.note || ''} qarz ${d.tx_date || ''}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+          rows.push({ kind: 'debt', dt: d.tx_date || state.data?.today || 'Sanasiz', ts: Number(d.created_at || d.id || 0), item: d });
+        });
+      }
+      rows.sort((a, b) => (b.dt.localeCompare(a.dt) || (b.ts - a.ts)));
+      if (!rows.length) {
         box.innerHTML = '<div class="card empty">Mos yozuvlar topilmadi</div>';
         return;
       }
       const todayS = state.data?.today || '';
       const groups = {};
-      filtered.forEach(t => {
-        const k = t.tx_date || 'Sanasiz';
-        if (!groups[k]) groups[k] = [];
-        groups[k].push(t);
+      rows.forEach(r => {
+        if (!groups[r.dt]) groups[r.dt] = [];
+        groups[r.dt].push(r);
       });
       let html = '';
       Object.keys(groups).sort().reverse().forEach(dt => {
         const lbl = dt === todayS ? 'Bugun' : dt;
         html += `<div class="date-hdr">${esc(lbl)}</div>`;
-        groups[dt].forEach(t => {
+        groups[dt].forEach(r => {
+          if (r.kind === 'debt') {
+            const d = r.item;
+            const isG = d.debt_type === 'GIVEN';
+            const isCl = d.status === 'CLOSED';
+            const sub = `${d.time_str ? d.time_str + ' · ' : ''}${isCl ? '✅ Yopilgan' : '⏳ Faol qarz'}${d.note ? ' · ' + d.note : ''}`;
+            html += `
+              <div class="tx-row" style="${isCl ? 'opacity:0.72;' : ''}" onclick="${isCl ? '' : "switchTab('debts')"}">
+                <div class="tx-left">
+                  <div class="tx-ic">${isG ? '📤' : '📥'}</div>
+                  <div style="min-width:0;">
+                    <div class="tx-title">${isG ? 'Qarz berildi' : 'Qarz olindi'}: ${esc(d.person_name)}</div>
+                    <div class="tx-meta">${esc(sub)}</div>
+                  </div>
+                </div>
+                <div class="tx-amt mono" style="color:${isCl ? 'var(--muted)' : 'var(--amber)'};">${esc(fmtMoney(d.amount_uzs))}</div>
+              </div>`;
+            return;
+          }
+          const t = r.item;
           const cls = t.tx_type === 'INCOME' ? 'in' : (t.tx_type === 'TRANSFER' ? 'tr' : 'out');
           const sign = t.tx_type === 'INCOME' ? '+' : (t.tx_type === 'TRANSFER' ? '⇄ ' : '-');
           const sub = t.tx_type === 'TRANSFER'
